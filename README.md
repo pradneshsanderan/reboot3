@@ -63,12 +63,28 @@ ultrasonic sensor is optional. Any Android or iOS phone works as the camera.
 Pair the brick with your computer over Bluetooth, find its COM port, then:
 
 ```
-pip install pyserial
-python scripts/stock_firmware_check.py COM8
+pip install -e .
+python scripts/stock_firmware_check.py COM8   # what's plugged in, motor test, latency
+python scripts/drive.py COM8                  # drive with the arrow keys
+python scripts/drive.py --fake                # same, with a simulated robot
 ```
 
-It lists what is plugged into each port, spins each motor briefly, times the Bluetooth
-round trip (about 28 ms median on our brick) and shows live sensor readings.
+The check script lists what is plugged into each port, spins each motor briefly, times the
+Bluetooth round trip (about 28 ms median on our brick) and shows live sensor readings.
+
+In code:
+
+```python
+from reboot3.brick import EV3Brick
+
+with EV3Brick.connect("COM8") as robot:
+    robot.drive(200)          # mm forward
+    robot.turn(90)            # degrees, positive = right
+    robot.move_arm(45)
+    print(robot.colour(), robot.heading())
+```
+
+Run the tests with `pytest`.
 
 ## License
 
