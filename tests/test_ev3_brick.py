@@ -1,0 +1,131 @@
+"""EV3Brick against a scripted transport, so no hardware is needed."""
+
+import struct
+
+import pytest
+
+from reboot3.brick import EV3Brick, SafetyError
+from reboot3.brick import protocol as p
+
+
+class ScriptedTransport:
+    """Replies OK to everything. Reply variables come from `replies` (a function of
+    the opcodes sent) or are zero-filled."""
+
+    def __init__(self, replies=None):
+        self.sent: list[bytes] = []  # opcode bytes of each command
+        self.replies = replies or (lambda ops, n: bytes(n))
+        self.closed = False
+
+    def exchange(self, message: bytes) -> bytes:
+        counter = struct.unpack_from("<H", message, 2)[0]
+        reply_bytes = message[5] | (message[6] << 8)
+        ops = message[7:]
+        self.sent.append(ops)
+        return struct.pack("<HB", counter, p.DIRECT_REPLY_OK) + self.replies(ops, reply_bytes)
+
+    def close(self):
+        self.closed = True
+
+
+def make(replies=None):
+    t = ScriptedTransport(replies)
+    return EV3Brick(t), t
+
+
+def test_battery():
+    brick, _ = make(lambda ops, n: struct.pack("<f", 7.9))
+    assert brick.battery_volts() == pytest.approx(7.9)
+
+
+def test_drive_sends_bounded_synced_move_on_b_and_c():
+    brick, t = make()
+    result = brick.drive(176)  # one wheel turn on a 56 mm wheel = 175.9 mm
+    assert result.completed
+    moves = [ops for ops in t.sent if ops[0] == p.OP_OUTPUT_STEP_SYNC]
+    assert moves == [p.op_step_sync("BC", 30, 0, 360)]
+
+
+def test_drive_backwards_uses_negative_speed():
+    brick, t = make()
+    brick.drive(-100)
+    move = next(ops for ops in t.sent if ops[0] == p.OP_OUTPUT_STEP_SYNC)
+    assert move == p.op_step_sync("BC", -30, 0, brick.config.wheel_degrees_for_distance(100))
+
+
+def test_turn_right_runs_left_wheel_forward():
+    brick, t = make()
+    brick.turn(90)
+    move = next(ops for ops in t.sent if ops[0] == p.OP_OUTPUT_STEP_SYNC)
+    assert move == p.op_step_sync("BC", 20, 200, brick.config.wheel_degrees_for_turn(90))
+
+
+def test_turn_left_flips_speed():
+    brick, t = make()
+    brick.turn(-90)
+    move = next(ops for ops in t.sent if ops[0] == p.OP_OUTPUT_STEP_SYNC)
+    assert move == p.op_step_sync("BC", -20, 200, brick.config.wheel_degrees_for_turn(90))
+
+
+def test_speed_is_capped():
+    brick, t = make()
+    brick.drive(100, speed=100)
+    move = next(ops for ops in t.sent if ops[0] == p.OP_OUTPUT_STEP_SYNC)
+    assert move[3:5] == p.lc(brick.config.max_speed)
+
+
+@pytest.mark.parametrize("call", [
+    lambda b: b.drive(5000),
+    lambda b: b.turn(720),
+    lambda b: b.drive(100, speed=0),
+    lambda b: b.move_arm(10_000),
+])
+def test_unsafe_commands_are_refused_before_anything_is_sent(call):
+    brick, t = make()
+    with pytest.raises(SafetyError):
+        call(brick)
+    assert t.sent == []
+
+
+def test_stall_is_detected_and_motors_stopped(monkeypatch):
+    monkeypatch.setattr(EV3Brick, "STALL_SECONDS", 0.1)
+    monkeypatch.setattr(EV3Brick, "POLL_SECONDS", 0.01)
+
+    def replies(ops, n):
+        data = bytearray(n)
+        if ops[0] == p.OP_OUTPUT_TEST:
+            data[0] = 1  # still busy, but the tacho counts never change
+        return bytes(data)
+
+    brick, t = make(replies)
+    result = brick.move_arm(90)
+    assert result.stalled and not result.completed
+    assert p.op_stop("A") in t.sent
+
+
+def test_nan_sensor_reading_is_retried():
+    calls = {"n": 0}
+
+    def replies(ops, n):
+        if ops[0] == p.OP_INPUT_READSI:
+            calls["n"] += 1
+            return struct.pack("<f", float("nan") if calls["n"] < 3 else 5.0)
+        return bytes(n)
+
+    brick, _ = make(replies)
+    assert brick.colour() == "red"
+
+
+def test_heading_reset_uses_offset():
+    angle = {"v": 40.0}
+    brick, _ = make(lambda ops, n: struct.pack("<f", angle["v"]))
+    brick.reset_heading()
+    angle["v"] = 130.0
+    assert brick.heading() == pytest.approx(90.0)
+
+
+def test_close_stops_motors_then_closes():
+    brick, t = make()
+    brick.close()
+    assert t.sent[-1] == p.op_stop("ABCD")
+    assert t.closed
