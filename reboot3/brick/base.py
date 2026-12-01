@@ -24,8 +24,11 @@ class RobotConfig:
     gyro_port: int | None = 2
     colour_port: int | None = 3
     ultrasonic_port: int | None = 4
-    wheel_diameter_mm: float = 56.0
-    axle_track_mm: float = 114.0  # distance between the wheels' contact points
+    # Effective values, calibrated on the real robot (2026-12-02): a 500 mm drive
+    # went 610 mm with 56 mm; with 104 mm, a 360 deg spin measured 346 deg and
+    # 90 deg turns measured ~86 deg (gyro, freshly calibrated).
+    wheel_diameter_mm: float = 68.0
+    axle_track_mm: float = 108.0  # effective distance between the wheels' contact points
 
     # Safety limits
     max_speed: int = 60  # percent of motor max

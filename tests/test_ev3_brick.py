@@ -41,7 +41,7 @@ def test_battery():
 
 def test_drive_sends_bounded_synced_move_on_b_and_c():
     brick, t = make()
-    result = brick.drive(176)  # one wheel turn on a 56 mm wheel = 175.9 mm
+    result = brick.drive(213.6)  # one wheel turn on a 68 mm wheel = 213.6 mm
     assert result.completed
     moves = [ops for ops in t.sent if ops[0] == p.OP_OUTPUT_STEP_SYNC]
     assert moves == [p.op_step_sync("BC", 30, 0, 360)]
@@ -156,7 +156,7 @@ def ultrasonic(cm_values):
 
 def test_drive_on_a_b_rover_uses_a_and_b():
     brick, t = make(ultrasonic([255.0]), ROVER)
-    assert brick.drive(176).completed
+    assert brick.drive(213.6).completed
     move = next(ops for ops in t.sent if ops[0] == p.OP_OUTPUT_STEP_SYNC)
     assert move == p.op_step_sync("AB", 30, 0, 360)
 

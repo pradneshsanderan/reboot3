@@ -69,6 +69,11 @@ class EV3Brick(Brick):
             except Exception:
                 brick.close()
                 raise
+        if brick.config.gyro_port is not None:
+            try:
+                brick.calibrate_gyro()
+            except p.BrickError:
+                pass  # a dead gyro is handled where it's read; the wheels still work
         return brick
 
     # --- low level ----------------------------------------------------------
@@ -78,8 +83,11 @@ class EV3Brick(Brick):
             reply = self._transport.exchange(p.frame(self._counter, ops, reply_bytes))
             return p.parse_reply(reply, self._counter)
 
-    def _read_si(self, port_no: int, mode: int, retries: int = 5) -> float:
-        """Sensor readings are NaN for a moment after a mode switch; wait that out."""
+    def _read_si(self, port_no: int, mode: int, retries: int = 12) -> float:
+        """Sensor readings are NaN for a moment after a mode switch; wait that out.
+
+        The gyro also drops out for a few tenths of a second about once a second,
+        so allow up to ~0.6 s of NaNs before giving up."""
         for _ in range(retries):
             value = struct.unpack("<f", self.send(p.op_read_si(port_no, mode), 4))[0]
             if not math.isnan(value):
@@ -229,6 +237,18 @@ class EV3Brick(Brick):
         # The EV3 gyro reports clockwise as positive, which matches our convention.
         port = self._sensor(self.config.gyro_port, "gyro sensor")
         return self._read_si(port, 0) - self._heading_offset
+
+    def calibrate_gyro(self) -> None:
+        """Make the gyro re-measure its drift and re-zero. The robot must be still.
+
+        A gyro nudged while powering up drifts (we saw ~19 deg/s at rest).
+        Switching it to rate mode and back to angle mode recalibrates it."""
+        port = self._sensor(self.config.gyro_port, "gyro sensor")
+        self._read_si(port, 1)  # rate mode
+        time.sleep(0.5)
+        self._read_si(port, 0)  # back to angle mode: recalibrates
+        time.sleep(1.0)
+        self.reset_heading()
 
     def reset_heading(self) -> None:
         self._heading_offset = self._read_si(self._sensor(self.config.gyro_port, "gyro sensor"), 0)
