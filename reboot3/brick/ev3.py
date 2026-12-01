@@ -78,8 +78,11 @@ class EV3Brick(Brick):
             reply = self._transport.exchange(p.frame(self._counter, ops, reply_bytes))
             return p.parse_reply(reply, self._counter)
 
-    def _read_si(self, port_no: int, mode: int, retries: int = 5) -> float:
-        """Sensor readings are NaN for a moment after a mode switch; wait that out."""
+    def _read_si(self, port_no: int, mode: int, retries: int = 12) -> float:
+        """Sensor readings are NaN for a moment after a mode switch; wait that out.
+
+        The gyro also drops out for a few tenths of a second about once a second,
+        so allow up to ~0.6 s of NaNs before giving up."""
         for _ in range(retries):
             value = struct.unpack("<f", self.send(p.op_read_si(port_no, mode), 4))[0]
             if not math.isnan(value):
