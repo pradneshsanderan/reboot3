@@ -4,7 +4,7 @@ import struct
 
 import pytest
 
-from reboot3.brick import EV3Brick, SafetyError
+from reboot3.brick import EV3Brick, MissingDevice, RobotConfig, SafetyError
 from reboot3.brick import protocol as p
 
 
@@ -28,9 +28,10 @@ class ScriptedTransport:
         self.closed = True
 
 
-def make(replies=None):
+def make(replies=None, config=None):
+    """Robot Educator wiring without the ultrasonic, unless a config is given."""
     t = ScriptedTransport(replies)
-    return EV3Brick(t), t
+    return EV3Brick(t, config or RobotConfig(ultrasonic_port=None)), t
 
 
 def test_battery():
@@ -129,3 +130,71 @@ def test_close_stops_motors_then_closes():
     brick.close()
     assert t.sent[-1] == p.op_stop("ABCD")
     assert t.closed
+
+
+ROVER = RobotConfig(left_motor="A", right_motor="B", arm_motor=None, touch_port=None,
+                    gyro_port=None, colour_port=None, ultrasonic_port=1)
+
+
+def ultrasonic(cm_values):
+    """Replies where every ultrasonic read returns the next value in `cm_values`
+    (the last one repeats) and the motors finish after one poll."""
+    seq = list(cm_values)
+    state = {"polls": 0}
+
+    def replies(ops, n):
+        data = bytearray(n)
+        if ops[0] == p.OP_OUTPUT_TEST:
+            state["polls"] += 1
+            data[0] = 1 if state["polls"] < 3 else 0
+        if p.OP_INPUT_READSI in ops:  # standalone read, or appended to a poll
+            cm = seq.pop(0) if len(seq) > 1 else seq[0]
+            struct.pack_into("<f", data, n - 4, cm)
+        return bytes(data)
+    return replies
+
+
+def test_drive_on_a_b_rover_uses_a_and_b():
+    brick, t = make(ultrasonic([255.0]), ROVER)
+    assert brick.drive(176).completed
+    move = next(ops for ops in t.sent if ops[0] == p.OP_OUTPUT_STEP_SYNC)
+    assert move == p.op_step_sync("AB", 30, 0, 360)
+
+
+def test_drive_is_shortened_to_keep_clearance():
+    brick, t = make(ultrasonic([30.0, 255.0]), ROVER)  # wall 300 mm ahead
+    result = brick.drive(500)
+    assert result.blocked and not result.completed and result.obstacle_mm == pytest.approx(300)
+    move = next(ops for ops in t.sent if ops[0] == p.OP_OUTPUT_STEP_SYNC)
+    assert move == p.op_step_sync("AB", 30, 0, brick.config.wheel_degrees_for_distance(200))
+
+
+def test_drive_refused_when_too_close_and_nothing_moves():
+    brick, t = make(ultrasonic([6.0]), ROVER)
+    result = brick.drive(100)
+    assert result.blocked and result.obstacle_mm == pytest.approx(60)
+    assert not any(ops[0] == p.OP_OUTPUT_STEP_SYNC for ops in t.sent)
+
+
+def test_obstacle_appearing_mid_drive_stops_motors():
+    brick, t = make(ultrasonic([255.0, 255.0, 5.0]), ROVER)
+    result = brick.drive(300)
+    assert result.blocked and result.obstacle_mm == pytest.approx(50)
+    assert p.op_stop("AB") in t.sent
+
+
+def test_reversing_ignores_the_ultrasonic():
+    brick, t = make(ultrasonic([5.0]), ROVER)
+    assert brick.drive(-100).completed
+
+
+def test_distance_none_when_nothing_in_range():
+    brick, _ = make(ultrasonic([255.0]), ROVER)
+    assert brick.distance_mm() is None
+
+
+def test_missing_gyro_raises_before_sending():
+    brick, t = make(config=ROVER)
+    with pytest.raises(MissingDevice):
+        brick.heading()
+    assert t.sent == []
