@@ -9,6 +9,7 @@ and its reply is:     [length:u16][counter:u16][status:u8][global variables...]
 
 from __future__ import annotations
 
+import math
 import struct
 
 # Message types
@@ -51,6 +52,18 @@ DEVICE_TYPES = {
     126: "empty",
     127: "port error",
 }
+
+# Ultrasonic sensor: mode 0 (US-DIST-CM) reads 0-255 cm; 255 means nothing in range.
+US_MODE_CM = 0
+US_MAX_CM = 250.0
+
+
+def ultrasonic_mm(cm: float) -> float | None:
+    """Convert a US-DIST-CM reading to mm, or None if nothing is in range (or NaN)."""
+    if math.isnan(cm) or cm >= US_MAX_CM or cm < 0:
+        return None
+    return cm * 10.0
+
 
 # Colour sensor COL-COLOR mode values
 COLOURS = ["none", "black", "blue", "green", "yellow", "red", "white", "brown"]

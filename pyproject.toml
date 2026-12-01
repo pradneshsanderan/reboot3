@@ -12,6 +12,9 @@ requires-python = ">=3.10"
 dependencies = ["pyserial>=3.5"]
 
 [project.optional-dependencies]
+# Camera, detection and the map window. opencv-python 4.8 works with numpy 1.x;
+# newer OpenCV releases pull in numpy 2.
+vision = ["opencv-python>=4.8", "numpy>=1.21"]
 dev = ["pytest>=6"]
 
 [tool.setuptools.packages.find]
