@@ -18,8 +18,10 @@ dist/
 !.env.example
 .claude/settings.local.json
 
-# Trial logs and recordings
+# Trial logs, recordings and local camera setup
 runs/
+frames/
+camera.json
 *.mp4
 
 # OS / editor
