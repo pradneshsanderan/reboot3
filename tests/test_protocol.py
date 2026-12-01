@@ -70,3 +70,8 @@ def test_sensor_port_range():
     assert p.sensor_port(1) == 0
     with pytest.raises(ValueError):
         p.sensor_port(5)
+
+
+def test_step_ramp_encoding():
+    ops = p.op_step_ramp("AB", speed=30, ramp_up=90, constant=180, ramp_down=90)
+    assert ops == bytes([p.OP_OUTPUT_STEP_SPEED]) + b"\x00\x03\x1e" + b"\x81\x5a\x82\xb4\x00\x81\x5a\x01"
