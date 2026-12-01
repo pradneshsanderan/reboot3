@@ -47,6 +47,17 @@ class SerialTransport:
         self._ser.close()
 
 
+RAMP_MAX_DEG = 90  # longest speed-up / slow-down at each end of a drive (wheel degrees)
+
+
+def ramped_drive(ports: str, signed_speed: int, degrees: int) -> bytes:
+    """A straight drive that eases in and out. Starting and braking at full speed
+    tips the robot (the phone sits high), so up to a third of the move is spent
+    speeding up and another third slowing down."""
+    ramp = min(RAMP_MAX_DEG, degrees // 3)
+    return p.op_step_ramp(ports, signed_speed, ramp, degrees - 2 * ramp, ramp)
+
+
 class EV3Brick(Brick):
     POLL_SECONDS = 0.05
     STALL_SECONDS = 0.4  # no motor progress for this long while busy = stalled
@@ -109,7 +120,7 @@ class EV3Brick(Brick):
         signed_speed = speed if distance_mm > 0 else -speed
         ports = self._sorted(cfg.left_motor, cfg.right_motor)
         watch = cfg.ultrasonic_port if distance_mm > 0 else None
-        result = self._run(p.op_step_sync(ports, signed_speed, 0, degrees), ports, degrees, speed, watch)
+        result = self._run(ramped_drive(ports, signed_speed, degrees), ports, degrees, speed, watch)
         if allowed_mm < distance_mm and not result.blocked:
             result.completed, result.blocked, result.obstacle_mm = False, True, ahead
         return result

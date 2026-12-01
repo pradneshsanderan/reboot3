@@ -165,6 +165,17 @@ def op_step_speed(port: str, speed: int, degrees: int, brake: bool = True) -> by
     )
 
 
+def op_step_ramp(
+    ports: str, speed: int, ramp_up: int, constant: int, ramp_down: int, brake: bool = True,
+) -> bytes:
+    """Run motors through ramp_up + constant + ramp_down degrees, speeding up over
+    the first part and slowing down over the last, so the robot doesn't lurch."""
+    return (
+        bytes([OP_OUTPUT_STEP_SPEED]) + lc(LAYER) + lc(port_mask(ports)) + lc(speed)
+        + lc(ramp_up) + lc(constant) + lc(ramp_down) + lc(int(brake))
+    )
+
+
 def op_time_speed(port: str, speed: int, ms: int, brake: bool = True) -> bytes:
     """Run one motor for `ms` milliseconds at `speed` (-100..100), then stop."""
     return (
