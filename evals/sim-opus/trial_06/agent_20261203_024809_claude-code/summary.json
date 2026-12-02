@@ -1,0 +1,32 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-03 02:48:09",
+  "seconds": 9.8,
+  "tool_calls": 9,
+  "errors": 0,
+  "tools": {
+    "look": 4,
+    "turn": 1,
+    "drive": 3,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 749,
+  "final_pose": {
+    "x_mm": -256,
+    "y_mm": 704,
+    "heading_deg": -20.0
+  },
+  "success_claimed": true,
+  "note": "Turned -20\u00b0 toward the brick and drove 750 mm. The camera puts the brick dead ahead at about 250 mm. The ultrasonic reads 846 mm, presumably because the brick sits below the sensor beam.",
+  "sim": {
+    "final_distance_to_brick_mm": 250,
+    "final_bearing_deg": 0.0,
+    "closest_to_brick_mm": 250,
+    "brick_at": [
+      -342.0,
+      940.0
+    ]
+  }
+}

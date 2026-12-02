@@ -107,7 +107,10 @@ def score(t: Trial) -> Trial:
 def fill_from_summary(t: Trial, run_dir: Path) -> Trial:
     """Copy what the run's own log knows into the trial."""
     summary = json.loads((run_dir / "summary.json").read_text(encoding="utf-8"))
-    t.run_dir = str(run_dir)
+    try:  # relative to the project, so results don't carry local paths
+        t.run_dir = run_dir.resolve().relative_to(Path(__file__).resolve().parents[2]).as_posix()
+    except ValueError:
+        t.run_dir = run_dir.as_posix()
     t.claimed = summary.get("success_claimed")
     t.seconds = summary.get("seconds")
     t.tool_calls = summary.get("tool_calls")

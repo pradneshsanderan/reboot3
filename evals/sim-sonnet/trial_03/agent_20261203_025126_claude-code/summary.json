@@ -1,0 +1,32 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-03 02:51:26",
+  "seconds": 3.8,
+  "tool_calls": 7,
+  "errors": 0,
+  "tools": {
+    "look": 3,
+    "turn": 1,
+    "drive": 2,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 550,
+  "final_pose": {
+    "x_mm": -142,
+    "y_mm": 531,
+    "heading_deg": -15.0
+  },
+  "success_claimed": true,
+  "note": "Final look shows the red brick dead ahead (bearing 0 deg) at 250 mm from the robot's centre, within the 150-300 mm target.",
+  "sim": {
+    "final_distance_to_brick_mm": 250,
+    "final_bearing_deg": 0.0,
+    "closest_to_brick_mm": 250,
+    "brick_at": [
+      -207.0,
+      773.0
+    ]
+  }
+}
