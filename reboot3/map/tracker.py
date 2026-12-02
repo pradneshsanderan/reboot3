@@ -56,6 +56,10 @@ class Tracker:
     # reading is treated as a glitch (or a gyro mounted upside down) and ignored.
     gyro_sanity_deg: float = 45.0
     gyro_rejects: int = 0
+    # The gyro reading lags the robot by a moment after a move (a 6.4 deg turn read
+    # 4 deg, then 6). Read it until two readings this far apart agree.
+    gyro_settle_s: float = 0.08
+    gyro_settle_tries: int = 8
     pose: Pose = field(default_factory=Pose)
     path: list[Pose] = field(default_factory=list)
     marks: list[Mark] = field(default_factory=list)
@@ -71,8 +75,24 @@ class Tracker:
     def drive(self, distance_mm: float, speed: int = 30) -> MoveResult:
         return self._move(lambda: self.brick.drive(distance_mm, speed), "drive", distance_mm)
 
-    def turn(self, degrees: float, speed: int = 20) -> MoveResult:
-        return self._move(lambda: self.brick.turn(degrees, speed), "turn", degrees)
+    def turn(self, degrees: float, speed: int = 20, correct_beyond: float | None = None,
+             max_corrections: int = 2) -> MoveResult:
+        """Turn on the spot. With `correct_beyond` and a working gyro, follow up with
+        small turns while the settled gyro says the robot is still more than that
+        many degrees from where it was asked to face (wheels slipping on a soft or
+        slick floor). Returns the last move's result."""
+        target = self.pose.heading_deg + degrees
+        result = self._move(lambda: self.brick.turn(degrees, speed), "turn", degrees)
+        if correct_beyond is None or not self.use_gyro:
+            return result
+        for _ in range(max_corrections):
+            error = target - self.pose.heading_deg
+            if abs(error) <= correct_beyond or result.stalled:
+                break
+            limit = self.brick.config.max_turn_deg
+            error = max(-limit, min(limit, error))
+            result = self._move(lambda: self.brick.turn(error, speed), "turn_correction", error)
+        return result
 
     def _move(self, do, kind: str, amount: float) -> MoveResult:
         result = do()
@@ -146,7 +166,14 @@ class Tracker:
         if not self.use_gyro:
             return None
         try:
-            return self._read_gyro() - self._gyro_start
+            reading = self._read_gyro()
+            for _ in range(self.gyro_settle_tries):
+                if self.gyro_settle_s:
+                    time.sleep(self.gyro_settle_s)
+                previous, reading = reading, self._read_gyro()
+                if abs(reading - previous) < 0.5:
+                    break
+            return reading - self._gyro_start
         except BrickError:
             return None  # fall back to the wheels for this move
 

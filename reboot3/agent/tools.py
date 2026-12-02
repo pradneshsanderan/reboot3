@@ -29,6 +29,7 @@ from ..map import Tracker
 # Limits for the agent, tighter than the driver's own.
 MAX_DRIVE_MM = 500.0
 MAX_TURN_DEG = 180.0
+TURN_TOLERANCE_DEG = 3.0  # turns are topped up while the gyro says they're further off than this
 CLEARANCE_MM = 150.0  # forward drives stop this far short of anything the ultrasonic sees
 SCAN_STEP_DEG = 45.0  # the camera sees about 53 deg across, so 8 steps cover a full circle
 
@@ -377,7 +378,7 @@ class RobotSession:
         if abs(degrees) > MAX_TURN_DEG:
             return {"ok": False, "error": f"at most {MAX_TURN_DEG:.0f} deg per turn"}
         before = self.tracker.pose.heading_deg
-        result = self.tracker.turn(degrees)
+        result = self.tracker.turn(degrees, correct_beyond=TURN_TOLERANCE_DEG)
         self._last_move = time.monotonic()
         out = {"ok": True, "turned_deg": round(self.tracker.pose.heading_deg - before, 1),
                "completed": result.completed}
@@ -408,7 +409,7 @@ class RobotSession:
                     seen.append((x, y, s.distance_mm, s.near))
                 else:
                     seen.append((pose.heading_deg + s.bearing_deg, math.nan, None, s.near))
-            self.tracker.turn(SCAN_STEP_DEG)
+            self.tracker.turn(SCAN_STEP_DEG, correct_beyond=TURN_TOLERANCE_DEG)
             self._last_move = time.monotonic()
         out = {"ok": True, "brick_seen": bool(seen), "times_seen": len(seen)}
         if seen:

@@ -97,3 +97,58 @@ def test_render_map():
     assert img.shape == (300, 400, 3)
     # Something was drawn in the brick colour.
     assert ((img[:, :, 2] > 200) & (img[:, :, 0] < 80)).any()
+
+
+def test_turn_tops_up_when_the_wheels_slip():
+    world = FakeWorld(turn_slip=0.6)  # a soft floor: each turn really goes 60% of the way
+    t = Tracker(FakeBrick(WITH_GYRO, world), scan_after_moves=False, gyro_settle_s=0)
+    t.turn(45, correct_beyond=3)
+    assert abs(world.heading_deg - 45) <= 3
+    assert t.pose.heading_deg == pytest.approx(world.heading_deg)
+
+
+def test_turn_gives_up_after_the_correction_limit():
+    world = FakeWorld(turn_slip=0.6)
+    t = Tracker(FakeBrick(WITH_GYRO, world), scan_after_moves=False, gyro_settle_s=0)
+    t.turn(60, correct_beyond=3, max_corrections=2)
+    # 60 -> really 36; top up 24 -> 50.4; top up 9.6 -> 56.2, still 3.8 short, but that's the limit.
+    assert world.log == ["turn 60", "turn 24", "turn 9.6"]
+
+
+def test_no_top_up_without_a_gyro_or_when_close_enough():
+    world = FakeWorld(turn_slip=0.6)
+    t = Tracker(FakeBrick(NO_GYRO, world), scan_after_moves=False)
+    t.turn(45, correct_beyond=3)
+    assert world.log == ["turn 45"]  # the wheels can't tell it slipped
+    world = FakeWorld(turn_slip=0.95)
+    t = Tracker(FakeBrick(WITH_GYRO, world), scan_after_moves=False, gyro_settle_s=0)
+    t.turn(45, correct_beyond=3)  # 42.75: within 3 deg
+    assert world.log == ["turn 45"]
+
+
+class LaggingGyro(FakeBrick):
+    """The real gyro's habit: right after a move, the reading hasn't caught up."""
+
+    def __init__(self, *args):
+        super().__init__(*args)
+        self.behind = 0
+
+    def turn(self, degrees, speed=20):
+        self.behind = 2  # the next two readings lag
+        return super().turn(degrees, speed)
+
+    def heading(self):
+        real = super().heading()
+        if self.behind:
+            self.behind -= 1
+            return real - 3.0 * self.behind - 1.0
+        return real
+
+
+def test_gyro_is_read_after_it_settles():
+    brick = LaggingGyro(WITH_GYRO)
+    t = Tracker(brick, scan_after_moves=False, gyro_settle_s=0)
+    t.turn(10, correct_beyond=3)
+    # A lagging first reading (6 deg) would have looked 4 deg short and caused a needless top-up.
+    assert brick.world.log == ["turn 10"]
+    assert t.pose.heading_deg == pytest.approx(10)
