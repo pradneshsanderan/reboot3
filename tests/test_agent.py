@@ -109,9 +109,32 @@ def test_camera_eyes_on_a_real_photo(tmp_path):
     eyes = CameraEyes(FakeCamera([ROOT / "tests/data/brick_centre.jpg"], 90), settings, settle_s=0)
     s = eyes.see(save_to=tmp_path / "look.jpg")
     assert s is not None and 0 < s.bearing_deg < 8 and 300 < s.distance_mm < 1500
-    assert (tmp_path / "look.jpg").exists()
+    assert (tmp_path / "look.jpg").exists() and (tmp_path / "look_raw.jpg").exists()
     eyes.camera = FakeCamera([ROOT / "tests/data/no_brick.jpg"], 90)
     assert eyes.see() is None
+
+
+def test_camera_eyes_ignore_red_too_small_for_its_distance(tmp_path):
+    cv2 = pytest.importorskip("cv2")
+    np = pytest.importorskip("numpy")
+    from reboot3.agent.tools import CameraEyes
+    from reboot3.eyes import CameraSettings, FakeCamera
+
+    settings = CameraSettings(rotate_deg=0, height_mm=230, tilt_deg=43.1, calibrated=True, lens_ahead_mm=100)
+
+    def eyes_on(box):
+        img = np.full((640, 480, 3), 200, np.uint8)
+        x, y, size = box
+        img[y:y + size, x:x + size] = (30, 30, 220)  # brick red
+        cv2.imwrite(str(tmp_path / "f.jpg"), img)
+        return CameraEyes(FakeCamera([tmp_path / "f.jpg"], 0), settings, settle_s=0)
+
+    # Low in the frame (about 250 mm away), like the bedsheet flower that fooled
+    # the robot: 12 px across is ~6 mm, far too small for a brick.
+    assert eyes_on((230, 540, 12)).see() is None
+    # The same spot, 70 px across (~37 mm), as the real brick looked at 196 mm.
+    s = eyes_on((200, 500, 70)).see()
+    assert s is not None and s.distance_mm < 400
 
 
 # --- the Ollama loop, with a scripted stand-in for the model ---------------------
