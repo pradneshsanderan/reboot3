@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "robot": {
+      "command": ".venv/Scripts/python.exe",
+      "args": ["scripts/mcp_server.py", "--port", "COM8"]
+    },
+    "robot-sim": {
+      "command": ".venv/Scripts/python.exe",
+      "args": ["scripts/mcp_server.py", "--sim"]
+    }
+  }
+}
