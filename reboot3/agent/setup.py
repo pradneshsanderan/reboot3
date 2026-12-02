@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import sys
+from pathlib import Path
 
 from ..brick import EV3Brick, FakeBrick, RobotConfig
 from ..brick.fake import FakeWorld
@@ -27,6 +28,9 @@ def add_robot_args(ap: argparse.ArgumentParser) -> None:
                     help="phone camera address, 'saved' (camera.json, the default) or 'none'")
     ap.add_argument("--mission", default=DEFAULT_MISSION, choices=sorted(MISSIONS))
     ap.add_argument("--no-photos", action="store_true", help="don't save a photo for every look")
+    ap.add_argument("--max-calls", type=int, default=0,
+                    help="end a run after this many tool calls (default 0: no limit)")
+    ap.add_argument("--runs-dir", default="runs", help="where each run's log folder goes (default runs/)")
 
 
 def sim_session(brick_at=SIM_BRICK_AT, **kwargs) -> RobotSession:
@@ -37,7 +41,8 @@ def sim_session(brick_at=SIM_BRICK_AT, **kwargs) -> RobotSession:
 
 def open_session(args: argparse.Namespace, agent: str, model: str | None = None,
                  log=lambda msg: print(msg, file=sys.stderr)) -> RobotSession:
-    common = dict(agent=agent, model=model, mission=args.mission, save_photos=not args.no_photos)
+    common = dict(agent=agent, model=model, mission=args.mission, save_photos=not args.no_photos,
+                  runs_dir=Path(getattr(args, "runs_dir", "runs")), max_calls=getattr(args, "max_calls", 0))
     if args.sim:
         brick_at = SIM_BRICK_AT
         if args.brick_at:
