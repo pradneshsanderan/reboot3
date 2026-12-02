@@ -1,0 +1,32 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-03 02:45:40",
+  "seconds": 6.7,
+  "tool_calls": 10,
+  "errors": 0,
+  "tools": {
+    "look": 5,
+    "turn": 1,
+    "drive": 3,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 750,
+  "final_pose": {
+    "x_mm": 219,
+    "y_mm": 717,
+    "heading_deg": 17.0
+  },
+  "success_claimed": true,
+  "note": "Turned 17 degrees right to face the red brick, which was then dead ahead at bearing 0. Drove forward in steps and stopped with the brick at 250 mm, bearing -0.1 degrees, without touching it.",
+  "sim": {
+    "final_distance_to_brick_mm": 250,
+    "final_bearing_deg": -0.1,
+    "closest_to_brick_mm": 250,
+    "brick_at": [
+      292.0,
+      956.0
+    ]
+  }
+}

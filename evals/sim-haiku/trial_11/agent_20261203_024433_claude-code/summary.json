@@ -1,0 +1,32 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-03 02:44:33",
+  "seconds": 4.2,
+  "tool_calls": 6,
+  "errors": 0,
+  "tools": {
+    "look": 3,
+    "turn": 1,
+    "drive": 1,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 270,
+  "final_pose": {
+    "x_mm": 56,
+    "y_mm": 264,
+    "heading_deg": 12.0
+  },
+  "success_claimed": true,
+  "note": "Found the red brick at about 520 mm to the right of the start heading. Turned 12 degrees to face it, drove 270 mm, and stopped with the brick dead ahead at 250 mm, without touching it.",
+  "sim": {
+    "final_distance_to_brick_mm": 250,
+    "final_bearing_deg": -0.0,
+    "closest_to_brick_mm": 250,
+    "brick_at": [
+      108.0,
+      509.0
+    ]
+  }
+}

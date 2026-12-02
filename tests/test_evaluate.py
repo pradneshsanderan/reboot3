@@ -61,3 +61,22 @@ def test_report_table(tmp_path):
     append(e / "results.jsonl", trial(trial=2, final_distance_mm=500, seconds=50, tool_calls=12))
     table = report([e])
     assert "| claude | m | sim | 1/2 (50%) |" in table and "stopped too far 1" in table
+
+
+def test_negative_brick_positions_reach_the_simulator():
+    # Bug: "--brick-at -918,281" read as an unknown option, so every brick on the
+    # left crashed the server before the agent could call a tool.
+    import argparse
+    import importlib.util
+    from pathlib import Path
+
+    from reboot3.agent.evaluate import Placement
+    from reboot3.agent.setup import add_robot_args
+
+    spec = importlib.util.spec_from_file_location("evaluate_script", Path(__file__).parent.parent / "scripts/evaluate.py")
+    script = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(script)
+    ap = argparse.ArgumentParser()
+    add_robot_args(ap)
+    args = ap.parse_args(script.world_args(argparse.Namespace(sim=True), Placement(950, -75)))
+    assert args.brick_at == "-918,246"

@@ -50,7 +50,8 @@ CLAUDE_PROMPT = "Start the mission. Use only the robot tools."
 def world_args(args, p: Placement) -> list[str]:
     if args.sim:
         x, y = p.xy
-        return ["--sim", "--brick-at", f"{x},{y}", "--no-photos"]
+        # "=" form: a value starting with "-" would otherwise read as an option.
+        return ["--sim", f"--brick-at={x},{y}", "--no-photos"]
     return ["--port", args.port]
 
 

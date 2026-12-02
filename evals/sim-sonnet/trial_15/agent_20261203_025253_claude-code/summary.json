@@ -1,0 +1,32 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-03 02:52:53",
+  "seconds": 4.5,
+  "tool_calls": 8,
+  "errors": 0,
+  "tools": {
+    "look": 4,
+    "drive": 2,
+    "turn": 1,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 510,
+  "final_pose": {
+    "x_mm": 0,
+    "y_mm": 510,
+    "heading_deg": -3.0
+  },
+  "success_claimed": true,
+  "note": "Stopped facing the red brick: last look showed bearing 0 deg, distance 250 mm.",
+  "sim": {
+    "final_distance_to_brick_mm": 250,
+    "final_bearing_deg": 0.0,
+    "closest_to_brick_mm": 250,
+    "brick_at": [
+      -13.0,
+      760.0
+    ]
+  }
+}
