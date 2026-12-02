@@ -2,12 +2,14 @@
 
 Turn the EV3 in your cupboard into an AI robot that sees.
 
-Clip a phone onto an EV3 rover, type *"find the red brick and bring it to the box"*, and the
-robot plans, drives, looks and tries again until it's done. It runs on a laptop, works with
+Clip a phone onto an EV3 rover, type *"find the red brick and stop next to it"*, and the
+robot looks, turns, drives and looks again until it's there. It runs on a laptop, works with
 Claude or a free local model, and needs no new hardware.
 
-> **Status: early development (Phase 1).** Nothing here works end to end yet. Watch the repo
-> to follow along.
+> **Status: Phase 1, working end to end.** On the real robot, Claude (through MCP) found a
+> red brick about 1.5 m away and stopped 196 mm from it, then drove back to its start. An
+> evaluation comparing Claude with local models over repeated real-robot and simulator runs
+> is under way; results will appear here.
 
 ## Why
 
