@@ -244,8 +244,12 @@ class RobotSession:
     def __init__(self, brick: Brick, eyes: Eyes | None = None, *, agent: str = "unknown",
                  model: str | None = None, mission: str | None = None,
                  runs_dir: Path = Path("runs"), save_photos: bool = True,
-                 camera_error: str | None = None):
+                 camera_error: str | None = None, max_calls: int = 0):
         self.brick = brick
+        # With max_calls, a run ends after that many tool calls, and later calls are
+        # refused (they don't start a new run), so every agent gets the same budget.
+        self.max_calls = max_calls
+        self.call_limit_hit = False
         self.eyes = eyes
         self.camera_error = camera_error
         self.agent, self.model, self.mission = agent, model, mission
@@ -308,8 +312,9 @@ class RobotSession:
             **(self._outcome or {"success_claimed": None, "note": "run not finished"}),
         }
         if isinstance(self.eyes, SimEyes):  # the simulator knows the truth
-            _, dist = self.eyes.relative()
+            bearing, dist = self.eyes.relative()
             out["sim"] = {"final_distance_to_brick_mm": round(dist),
+                          "final_bearing_deg": round(bearing, 1),
                           "closest_to_brick_mm": round(self._closest_mm if self._closest_mm is not None else dist),
                           "brick_at": list(self.eyes.brick_xy)}
         return out
@@ -325,6 +330,8 @@ class RobotSession:
     # --- calling tools ------------------------------------------------------
     def call(self, name: str, args: dict | None = None) -> dict:
         """Run one tool and log it. Never raises for bad input or hardware trouble."""
+        if self.call_limit_hit:
+            return {"ok": False, "error": f"the run is over: it used all {self.max_calls} tool calls"}
         if self.tracker is None:
             self.start_run()
         args = dict(args or {})
@@ -347,10 +354,17 @@ class RobotSession:
                    "seconds": round(time.time() - started, 2)}, run_dir)
         if name == "mission_done" and result.get("ok"):
             result["summary"] = self.end_run()
+        elif self.max_calls and self._steps >= self.max_calls:
+            self.brick.stop()
+            self.call_limit_hit = True
+            result["summary"] = self.end_run(None, f"stopped: reached the limit of {self.max_calls} tool calls")
+            result["note"] = "that was the last tool call allowed; the run is over"
         return result
 
     def note(self, text: str) -> None:
         """Log what the model said between tool calls."""
+        if self.call_limit_hit:
+            return
         if self.tracker is None:
             self.start_run()
         self._log({"event": "say", "text": text})
