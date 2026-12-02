@@ -8,7 +8,10 @@ the brick reads at OpenCV hue 174-179 or 0-3, saturation 120-200, brightness
     hue band stops at 5 and there is a brightness floor;
   - pink flowers on a bedsheet are hue 170-173, saturation ~106, so the high
     hue band starts at 174 and saturation must be at least 110.
-That margin is thin. Colour alone will be fooled by other red or pink things,
+That margin is thin, so each blob's median hue is checked too: the flowers
+that leak through are pinker overall (median hue 174) than the brick
+(176-180). The robot's CameraEyes also rejects blobs too small for a brick at
+the distance they appear to be. Colour alone will be fooled by other red or pink things,
 so the robot should look at the floor. Retune if the lighting or the brick
 changes; scripts/look.py shows the mask live (K).
 """
@@ -26,6 +29,10 @@ class RedThresholds:
     # OpenCV hue runs 0-179 (degrees / 2). Red wraps around 0.
     hue_low_max: int = 5  # 0..5 (0-10 deg); orange-red wood starts around 6
     hue_high_min: int = 174  # 174..179 (348-358 deg); pink starts below this
+    # A whole blob's median hue must lie in this range (negative = just below 180).
+    # The brick's medians are -4..0; bedsheet flowers that leak in sit at -6.
+    blob_hue_min: int = -5
+    blob_hue_max: int = 4
     sat_min: int = 110  # of 255
     val_min: int = 115  # of 255; dark reds/browns fall below this
     min_area_px: int = 120  # ignore specks smaller than this (at 480x640)
@@ -38,6 +45,7 @@ class Detection:
     w: int
     h: int
     area_px: int  # red pixels in the blob
+    hue: float  # median hue of the blob; reds just below 180 count as negative
     frame_w: int
     frame_h: int
 
@@ -86,18 +94,32 @@ def red_mask(frame_bgr: np.ndarray, t: RedThresholds = RedThresholds()) -> np.nd
     return cv2.morphologyEx(mask, cv2.MORPH_CLOSE, kernel, iterations=2)  # fill studs/shadows
 
 
-def find_red_brick(frame_bgr: np.ndarray, t: RedThresholds = RedThresholds()) -> Detection | None:
-    """The largest red blob, or None if nothing red enough and big enough is in view."""
+def find_red_bricks(frame_bgr: np.ndarray, t: RedThresholds = RedThresholds()) -> list[Detection]:
+    """Every red blob that could be the brick, largest first.
+
+    A blob must be big enough and its median hue must be brick red: a few
+    pixels of a pink flower can pass the per-pixel band, but the blob as a
+    whole is too pink."""
     mask = red_mask(frame_bgr, t)
-    n, _, stats, _ = cv2.connectedComponentsWithStats(mask)
-    if n <= 1:
-        return None
-    best = 1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA]))
-    x, y, w, h, area = (int(v) for v in stats[best])
-    if area < t.min_area_px:
-        return None
+    n, labels, stats, _ = cv2.connectedComponentsWithStats(mask)
     fh, fw = frame_bgr.shape[:2]
-    return Detection(x, y, w, h, area, fw, fh)
+    hue = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2HSV)[:, :, 0].astype(np.int16)
+    hue = np.where(hue > 90, hue - 180, hue)
+    found = []
+    for i in sorted(range(1, n), key=lambda i: -stats[i, cv2.CC_STAT_AREA]):
+        x, y, w, h, area = (int(v) for v in stats[i])
+        if area < t.min_area_px:
+            break
+        median = float(np.median(hue[labels == i]))
+        if t.blob_hue_min <= median <= t.blob_hue_max:
+            found.append(Detection(x, y, w, h, area, median, fw, fh))
+    return found
+
+
+def find_red_brick(frame_bgr: np.ndarray, t: RedThresholds = RedThresholds()) -> Detection | None:
+    """The largest blob that could be the brick, or None."""
+    found = find_red_bricks(frame_bgr, t)
+    return found[0] if found else None
 
 
 def draw_detection(frame_bgr: np.ndarray, det: Detection | None) -> np.ndarray:
