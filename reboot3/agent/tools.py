@@ -139,6 +139,12 @@ class Eyes(Protocol):
 class CameraEyes:
     """The phone camera plus the red-brick detector and the floor calibration."""
 
+    # A 2x4 brick measures 32 x 16 mm and shows as roughly 35-45 mm across on
+    # the real robot's frames. Anything that would be under this size at the
+    # distance it appears to be is a speck of something else (bedsheet flowers
+    # came out at ~10 mm).
+    MIN_BRICK_MM = 20.0
+
     def __init__(self, camera, settings, settle_s: float = 0.3, wait_s: float = 2.0):
         self.camera = camera
         self.settings = settings
@@ -147,7 +153,7 @@ class CameraEyes:
         self.wait_s = wait_s
 
     def see(self, after: float = 0.0, save_to: Path | None = None) -> Sighting | None:
-        from ..eyes import draw_detection, find_red_brick
+        from ..eyes import draw_detection, find_red_bricks
 
         deadline = time.monotonic() + self.wait_s
         frame = self.camera.read()
@@ -156,16 +162,22 @@ class CameraEyes:
             frame = self.camera.read()
         if frame is None:
             raise BrickError("no picture from the camera")
-        det = find_red_brick(frame.image)
+        h, w = frame.image.shape[:2]
+        det, spot = None, None
+        for candidate in find_red_bricks(frame.image):
+            spot = self.ground.to_floor(candidate.centre[0], candidate.y + candidate.h, w, h)
+            if self.size_mm(candidate, spot) >= self.MIN_BRICK_MM:
+                det = candidate
+                break
         if save_to is not None:
             import cv2
 
             cv2.imwrite(str(save_to), draw_detection(frame.image, det))
+            # The raw frame too, so a wrong call can be checked pixel by pixel later.
+            cv2.imwrite(str(save_to.with_name(save_to.stem + "_raw" + save_to.suffix)), frame.image)
         if det is None:
             return None
-        h, w = frame.image.shape[:2]
         cx = det.centre[0]
-        spot = self.ground.to_floor(cx, det.y + det.h, w, h)
         if spot is None:
             bearing = math.degrees(math.atan2(cx - w / 2, self.ground.focal_px))
             return Sighting(round(bearing, 1), None, det.near)
@@ -173,6 +185,15 @@ class CameraEyes:
         right = spot[1]
         return Sighting(round(math.degrees(math.atan2(right, forward)), 1),
                         round(math.hypot(forward, right)), det.near)
+
+    def size_mm(self, det, spot: tuple[float, float] | None) -> float:
+        """Roughly how big the blob is in the real world, from its pixel size and how
+        far from the lens it sits. Infinite when that can't be told: near the
+        horizon, or cut off by the bottom edge of the frame."""
+        if spot is None or det.near:
+            return math.inf
+        slant = math.hypot(self.ground.height_mm, spot[0], spot[1])
+        return max(det.w, det.h) * slant / self.ground.focal_px
 
 
 class SimEyes:

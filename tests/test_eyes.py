@@ -49,6 +49,31 @@ def test_pink_flowers_are_not_a_brick():
     assert find_red_brick(frame("pink_flowers_no_brick.jpg", 90)) is None
 
 
+def hsv_patch(hue, sat=150, val=170, size=40):
+    """A grey frame with one square patch of the given OpenCV HSV colour."""
+    img = np.full((640, 480, 3), 200, np.uint8)
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    hsv[300:300 + size, 200:200 + size] = (hue, sat, val)
+    return cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR)
+
+
+def test_blob_hue_separates_brick_from_pink():
+    # Brick reds: median hue 176-180 or just above 0.
+    for hue in (176, 178, 0, 2):
+        det = find_red_brick(hsv_patch(hue))
+        assert det is not None, hue
+    # Hue 174 passes the per-pixel band, but a whole blob that pink is a flower.
+    assert find_red_brick(hsv_patch(174)) is None
+
+
+def test_a_rejected_blob_does_not_hide_a_real_one():
+    img = hsv_patch(174, size=80)  # big pink flower
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    hsv[100:130, 100:130] = (178, 170, 180)  # smaller real brick
+    det = find_red_brick(cv2.cvtColor(hsv, cv2.COLOR_HSV2BGR))
+    assert det is not None and det.x == 100
+
+
 def test_blank_and_tiny_red_are_ignored():
     img = np.full((640, 480, 3), 200, np.uint8)
     assert find_red_brick(img) is None
