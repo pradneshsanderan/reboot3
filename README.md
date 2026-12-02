@@ -120,6 +120,36 @@ with EV3Brick.connect("COM8") as robot, IPWebcam("http://192.168.0.207:8080", 90
     print(t.pose, brick.describe() if brick else "no brick")
 ```
 
+### The agent
+
+An AI model drives the robot through seven tools: `look`, `scan`, `drive`, `turn`,
+`where_am_i`, `stop` and `mission_done` (`reboot3/agent/tools.py`). Every agent gets the
+same tools, limits (500 mm per drive, 180° per turn, forward drives stop 150 mm short of
+anything the ultrasonic sees) and mission text. Each run logs to
+`runs/agent_<time>_<agent>/` (`steps.jsonl`, photos, `map.png`, `summary.json`), so runs can
+be compared.
+
+```
+pip install -e .[vision,agent]
+```
+
+**Claude Code.** `.mcp.json` registers two MCP servers: `robot` (the real robot on COM8,
+camera from `camera.json`) and `robot-sim` (simulated robot and camera). Open Claude Code in
+this folder, approve the servers, then ask it to run the `find_brick` prompt or just say
+"find the red brick and stop next to it". The brick is only connected on the first tool call.
+
+**Local models (Ollama).** Install [Ollama](https://ollama.com), pull a model that supports
+tool calling, then:
+
+```
+ollama pull qwen2.5:7b
+python scripts/agent_ollama.py --sim                       # simulated robot
+python scripts/agent_ollama.py --port COM8 --model qwen2.5:7b
+python scripts/agent_ollama.py --sim --host http://<phone-ip>:11434 --model qwen2.5:1.5b
+```
+
+`--host` points at any machine running Ollama, such as a phone running it in Termux.
+
 Run the tests with `pytest`.
 
 ## License
