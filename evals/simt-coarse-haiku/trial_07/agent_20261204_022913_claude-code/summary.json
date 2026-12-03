@@ -1,0 +1,34 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-04 02:29:13",
+  "seconds": 32.6,
+  "tool_calls": 25,
+  "errors": 0,
+  "tools": {
+    "look": 10,
+    "scan": 3,
+    "turn": 4,
+    "drive": 5,
+    "where_am_i": 2,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 2160,
+  "final_pose": {
+    "x_mm": -620,
+    "y_mm": -978,
+    "heading_deg": 1118.5
+  },
+  "success_claimed": true,
+  "note": "Found the red brick by scanning, then drove toward it. It dropped out of the camera's view close in, so I scanned, backed up to bring it into view, and then backed off to a final distance of 245 mm with the robot facing it (bearing -0.4\u00b0). The position estimate drifted during the approach, so the final stop was set by camera readings rather than the pose.",
+  "sim": {
+    "final_distance_to_brick_mm": 234,
+    "final_bearing_deg": -0.8,
+    "closest_to_brick_mm": 38,
+    "brick_at": [
+      -494.0,
+      -823.0
+    ]
+  }
+}

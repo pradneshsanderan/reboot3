@@ -1,0 +1,34 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-04 02:18:41",
+  "seconds": 20.3,
+  "tool_calls": 18,
+  "errors": 0,
+  "tools": {
+    "look": 7,
+    "turn": 3,
+    "drive": 3,
+    "where_am_i": 2,
+    "scan": 2,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 601,
+  "final_pose": {
+    "x_mm": 116,
+    "y_mm": 589,
+    "heading_deg": 728.1
+  },
+  "success_claimed": false,
+  "note": "Spotted the red brick about 780 mm ahead and drove in to about 380 mm, but it dropped out of view as I closed. Repeated looks and two scans at several headings did not find it again, and the ultrasonic showed no obstacle near. Robot never got within the 150-300 mm target band, so the mission is not complete; I did not touch the brick.",
+  "sim": {
+    "final_distance_to_brick_mm": 73,
+    "final_bearing_deg": 177.2,
+    "closest_to_brick_mm": 22,
+    "brick_at": [
+      108.0,
+      509.0
+    ]
+  }
+}

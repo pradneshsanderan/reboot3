@@ -48,6 +48,7 @@ CLAUDE_PROMPT = "Start the mission. Use only the robot tools."
 
 
 def world_args(args, p: Placement, trial: int = 0) -> list[str]:
+    tools = f"--tool-profile={getattr(args, 'tool_profile', 'bounded')}"
     if args.sim:
         x, y = p.xy
         realism = getattr(args, "sim_realism", "ideal")
@@ -55,8 +56,8 @@ def world_args(args, p: Placement, trial: int = 0) -> list[str]:
         # The noise seed depends only on the seed and trial, so every agent gets
         # the same misses, false alarms and slips on trial k.
         return ["--sim", f"--brick-at={x},{y}", "--no-photos", f"--sim-realism={realism}",
-                f"--sim-seed={getattr(args, 'seed', 1) * 1000 + trial}"]
-    return ["--port", args.port]
+                f"--sim-seed={getattr(args, 'seed', 1) * 1000 + trial}", tools]
+    return ["--port", args.port, tools]
 
 
 def run_claude(args, trial_dir: Path, w_args: list[str]) -> dict:
@@ -69,7 +70,8 @@ def run_claude(args, trial_dir: Path, w_args: list[str]) -> dict:
                        "--runs-dir", str(trial_dir), "--max-calls", str(MAX_CALLS)]}
     config = trial_dir / "mcp.json"
     config.write_text(json.dumps({"mcpServers": {"robot": server}}, indent=2), encoding="utf-8")
-    prompt = f"{system_prompt(args.mission)}\n\n{CLAUDE_PROMPT}"
+    small_steps = getattr(args, "tool_profile", "bounded") == "bounded"
+    prompt = f"{system_prompt(args.mission, small_steps=small_steps)}\n\n{CLAUDE_PROMPT}"
     cmd = [claude, "-p", prompt, "--mcp-config", str(config), "--strict-mcp-config",
            "--tools", "", "--allowedTools", "mcp__robot", "--output-format", "json",
            "--no-session-persistence"]
@@ -124,6 +126,8 @@ def run_trial(args, i: int, p: Placement, eval_dir: Path) -> Trial | None:
     trial_dir.mkdir(parents=True, exist_ok=True)
     model = args.model or ("default" if args.agent == "claude" else "")
     world = f"sim-{args.sim_realism}" if args.sim and args.sim_realism != "ideal" else ("sim" if args.sim else "real")
+    if args.tool_profile != "bounded":
+        world += f", {args.tool_profile} tools"
     t = Trial(trial=i, agent=args.agent, model=model, world=world,
               placement={"distance_mm": p.distance_mm, "bearing_deg": p.bearing_deg, "xy_mm": p.xy})
     print(f"\nTrial {i}: brick {p.describe()}")
@@ -181,7 +185,9 @@ def main() -> None:
     ap.add_argument("--model", default=None, help="Ollama model, or a Claude model alias (default: Claude Code's)")
     ap.add_argument("--sim", action="store_true")
     ap.add_argument("--port", default="COM8")
-    ap.add_argument("--sim-realism", default="ideal", choices=["ideal", "realistic"],
+    ap.add_argument("--tool-profile", default="bounded", choices=["bounded", "coarse"],
+                    help="'coarse' allows 1500 mm drives and drops the small-steps advice")
+    ap.add_argument("--sim-realism", default="ideal", choices=["ideal", "realistic", "tilted-camera"],
                     help="simulator: perfect camera and wheels, or noisy like the real robot")
     ap.add_argument("--trials", type=int, default=10)
     ap.add_argument("--seed", type=int, default=1)

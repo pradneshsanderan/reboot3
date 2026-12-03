@@ -1,0 +1,34 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-04 03:05:09",
+  "seconds": 21.7,
+  "tool_calls": 19,
+  "errors": 0,
+  "tools": {
+    "look": 9,
+    "scan": 2,
+    "turn": 4,
+    "drive": 2,
+    "where_am_i": 1,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 1300,
+  "final_pose": {
+    "x_mm": -698,
+    "y_mm": -88,
+    "heading_deg": 634.5
+  },
+  "success_claimed": true,
+  "note": "Found the brick by scanning and drove toward it. It dropped out of view, so I backed up 300 mm. Two looks then showed it straight ahead (bearing 0.7 and 2.2 deg) at 252 and 209 mm.",
+  "sim": {
+    "final_distance_to_brick_mm": 216,
+    "final_bearing_deg": 2.2,
+    "closest_to_brick_mm": 91,
+    "brick_at": [
+      -888.0,
+      -62.0
+    ]
+  }
+}

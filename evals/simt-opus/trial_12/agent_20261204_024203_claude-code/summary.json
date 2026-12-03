@@ -1,0 +1,33 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-04 02:42:03",
+  "seconds": 17.6,
+  "tool_calls": 16,
+  "errors": 0,
+  "tools": {
+    "look": 8,
+    "scan": 1,
+    "turn": 3,
+    "drive": 3,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 950,
+  "final_pose": {
+    "x_mm": -520,
+    "y_mm": 673,
+    "heading_deg": 329.0
+  },
+  "success_claimed": true,
+  "note": "Found the brick by scanning and drove toward it in short steps. Final look shows it straight ahead (bearing -0.1 deg) at about 270 mm (the previous reading plus the 50 mm back-off suggests about 220). Camera distance readings were noisy along the way.",
+  "sim": {
+    "final_distance_to_brick_mm": 233,
+    "final_bearing_deg": 1.2,
+    "closest_to_brick_mm": 184,
+    "brick_at": [
+      -623.0,
+      858.0
+    ]
+  }
+}

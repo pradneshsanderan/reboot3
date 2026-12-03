@@ -53,9 +53,9 @@ def ollama_tools() -> list[dict]:
 def run_mission(session: RobotSession, chat: Chat, mission: str, max_tool_calls: int = 40,
                 max_nudges: int = 3, echo: Callable[[str], None] = print) -> dict:
     """Run one mission to the end. Returns the run's summary."""
-    messages = [{"role": "system", "content": system_prompt(mission)},
+    messages = [{"role": "system", "content": system_prompt(mission, small_steps=session.tool_profile == "bounded")},
                 {"role": "user", "content": "Start the mission."}]
-    tools = ollama_tools()
+    tools = [{"type": "function", "function": t} for t in session.tool_specs]
     session.start_run()
     calls = nudges = 0
     ended = False

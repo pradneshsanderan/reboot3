@@ -1,0 +1,34 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-04 02:53:27",
+  "seconds": 18.9,
+  "tool_calls": 16,
+  "errors": 0,
+  "tools": {
+    "look": 6,
+    "scan": 2,
+    "turn": 3,
+    "drive": 3,
+    "where_am_i": 1,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 1360,
+  "final_pose": {
+    "x_mm": -1180,
+    "y_mm": 381,
+    "heading_deg": 831.7
+  },
+  "success_claimed": true,
+  "note": "Found the brick after two scans. The robot ended facing it (bearing 0\u00b0) about 229 mm away, by camera, without touching it. Odometry was odd along the way: the brick ended up behind the robot, not ahead.",
+  "sim": {
+    "final_distance_to_brick_mm": 212,
+    "final_bearing_deg": 0.2,
+    "closest_to_brick_mm": 166,
+    "brick_at": [
+      -918.0,
+      281.0
+    ]
+  }
+}
