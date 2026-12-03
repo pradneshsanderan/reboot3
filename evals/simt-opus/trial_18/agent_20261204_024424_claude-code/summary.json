@@ -1,0 +1,33 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-04 02:44:24",
+  "seconds": 37.0,
+  "tool_calls": 15,
+  "errors": 0,
+  "tools": {
+    "look": 7,
+    "scan": 1,
+    "turn": 1,
+    "drive": 5,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 775,
+  "final_pose": {
+    "x_mm": -249,
+    "y_mm": -344,
+    "heading_deg": 216.0
+  },
+  "success_claimed": true,
+  "note": "Found the brick with a scan, turned to it and approached. The camera's distance readings didn't match the odometry (reported changes were ~1.2-1.9x the real moves), so I crept forward until the brick was flagged near and backed off 75 mm. I finished facing it (bearing 1.4 deg) at a reported 252 mm; I estimate the real distance at roughly 225-275 mm.",
+  "sim": {
+    "final_distance_to_brick_mm": 235,
+    "final_bearing_deg": 0.2,
+    "closest_to_brick_mm": 158,
+    "brick_at": [
+      -394.0,
+      -542.0
+    ]
+  }
+}

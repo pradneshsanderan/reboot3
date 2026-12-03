@@ -1,0 +1,31 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-04 02:25:16",
+  "seconds": 4.2,
+  "tool_calls": 6,
+  "errors": 0,
+  "tools": {
+    "look": 3,
+    "drive": 2,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 540,
+  "final_pose": {
+    "x_mm": 0,
+    "y_mm": 540,
+    "heading_deg": 0.0
+  },
+  "success_claimed": true,
+  "note": "The brick was straight ahead at 727 mm. I drove forward in two steps (540 mm total) and stopped with the brick at 232 mm and a bearing of -0.8 degrees, so the robot faces it without touching it.",
+  "sim": {
+    "final_distance_to_brick_mm": 240,
+    "final_bearing_deg": -3.1,
+    "closest_to_brick_mm": 240,
+    "brick_at": [
+      -13.0,
+      760.0
+    ]
+  }
+}

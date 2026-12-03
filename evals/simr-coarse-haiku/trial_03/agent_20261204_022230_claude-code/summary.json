@@ -1,0 +1,32 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-04 02:22:30",
+  "seconds": 7.6,
+  "tool_calls": 13,
+  "errors": 0,
+  "tools": {
+    "look": 6,
+    "turn": 4,
+    "drive": 2,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 570,
+  "final_pose": {
+    "x_mm": -140,
+    "y_mm": 552,
+    "heading_deg": -15.9
+  },
+  "success_claimed": true,
+  "note": "Located the red brick, approached in steps with look/turn corrections, and stopped about 236 mm from the brick with its bearing at -1 degree, so the robot is facing it within the 150-300 mm window without touching it.",
+  "sim": {
+    "final_distance_to_brick_mm": 223,
+    "final_bearing_deg": -1.0,
+    "closest_to_brick_mm": 223,
+    "brick_at": [
+      -207.0,
+      773.0
+    ]
+  }
+}

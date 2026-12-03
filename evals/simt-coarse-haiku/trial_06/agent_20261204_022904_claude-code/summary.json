@@ -1,0 +1,32 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-04 02:29:04",
+  "seconds": 4.2,
+  "tool_calls": 6,
+  "errors": 0,
+  "tools": {
+    "look": 3,
+    "turn": 1,
+    "drive": 1,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 800,
+  "final_pose": {
+    "x_mm": -277,
+    "y_mm": 750,
+    "heading_deg": -20.3
+  },
+  "success_claimed": true,
+  "note": "Turned toward the brick, lost sight of it, then drove 800 mm forward and re-acquired it dead ahead (bearing 0.1 deg) at 225 mm. The robot is facing the brick without touching it.",
+  "sim": {
+    "final_distance_to_brick_mm": 209,
+    "final_bearing_deg": 1.4,
+    "closest_to_brick_mm": 209,
+    "brick_at": [
+      -342.0,
+      940.0
+    ]
+  }
+}

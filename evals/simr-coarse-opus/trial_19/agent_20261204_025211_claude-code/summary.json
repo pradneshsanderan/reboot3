@@ -1,0 +1,33 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-04 02:52:11",
+  "seconds": 10.3,
+  "tool_calls": 12,
+  "errors": 0,
+  "tools": {
+    "look": 5,
+    "scan": 1,
+    "turn": 2,
+    "drive": 3,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 740,
+  "final_pose": {
+    "x_mm": 227,
+    "y_mm": 704,
+    "heading_deg": 374.1
+  },
+  "success_claimed": true,
+  "note": "Found the brick by scanning, then turned toward it and approached. Final look shows it 225 mm away at bearing 2 deg, so the robot is facing it inside the 150-300 mm range.",
+  "sim": {
+    "final_distance_to_brick_mm": 240,
+    "final_bearing_deg": 0.0,
+    "closest_to_brick_mm": 240,
+    "brick_at": [
+      292.0,
+      956.0
+    ]
+  }
+}

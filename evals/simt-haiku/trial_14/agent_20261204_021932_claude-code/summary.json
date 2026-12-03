@@ -1,0 +1,34 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-04 02:19:32",
+  "seconds": 34.2,
+  "tool_calls": 25,
+  "errors": 0,
+  "tools": {
+    "look": 9,
+    "scan": 4,
+    "turn": 4,
+    "drive": 4,
+    "where_am_i": 3,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 560,
+  "final_pose": {
+    "x_mm": -395,
+    "y_mm": 31,
+    "heading_deg": 1600.0
+  },
+  "success_claimed": false,
+  "note": "The brick was found and approached to roughly 250-300 mm by dead reckoning, but the camera stopped seeing it once the robot got close, and the scan bearings were inconsistent between positions. I could not confirm the robot was facing the brick at 150-300 mm, so I ended the mission unverified. The robot is about 30 mm further forward than the last confirmed sighting and nothing was touched.",
+  "sim": {
+    "final_distance_to_brick_mm": 135,
+    "final_bearing_deg": 123.8,
+    "closest_to_brick_mm": 60,
+    "brick_at": [
+      -516.0,
+      63.0
+    ]
+  }
+}

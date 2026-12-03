@@ -1,0 +1,33 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-04 02:25:36",
+  "seconds": 8.6,
+  "tool_calls": 11,
+  "errors": 0,
+  "tools": {
+    "look": 5,
+    "turn": 3,
+    "drive": 1,
+    "scan": 1,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 400,
+  "final_pose": {
+    "x_mm": -90,
+    "y_mm": 390,
+    "heading_deg": 351.9
+  },
+  "success_claimed": true,
+  "note": "Found the red brick, drove to about 280 mm from it, and turned to face it; the last look reported bearing -2.2 deg at 282 mm, inside the 150-300 mm window and not touched. The brick dropped out of view during the 400 mm approach, so I re-scanned to reacquire it.",
+  "sim": {
+    "final_distance_to_brick_mm": 263,
+    "final_bearing_deg": -2.5,
+    "closest_to_brick_mm": 263,
+    "brick_at": [
+      -131.0,
+      616.0
+    ]
+  }
+}

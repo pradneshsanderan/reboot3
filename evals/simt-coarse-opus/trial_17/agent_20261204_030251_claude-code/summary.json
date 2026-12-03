@@ -1,0 +1,34 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-04 03:02:51",
+  "seconds": 38.4,
+  "tool_calls": 31,
+  "errors": 0,
+  "tools": {
+    "look": 12,
+    "turn": 9,
+    "drive": 5,
+    "scan": 3,
+    "where_am_i": 1,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 1530,
+  "final_pose": {
+    "x_mm": -78,
+    "y_mm": 361,
+    "heading_deg": 1071.7
+  },
+  "success_claimed": true,
+  "note": "Robot is facing the red brick, which the last look put 266 mm away at bearing -4 deg, inside the 150-300 mm target. Partway through, the brick dropped out of view for several looks and scans, so I backed off and re-acquired it. The brick estimates don't agree with each other, and the robot may have passed very close to it or nudged it.",
+  "sim": {
+    "final_distance_to_brick_mm": 244,
+    "final_bearing_deg": -3.2,
+    "closest_to_brick_mm": 88,
+    "brick_at": [
+      -131.0,
+      616.0
+    ]
+  }
+}

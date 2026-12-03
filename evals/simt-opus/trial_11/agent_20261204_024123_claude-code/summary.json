@@ -1,0 +1,33 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-04 02:41:23",
+  "seconds": 31.7,
+  "tool_calls": 17,
+  "errors": 0,
+  "tools": {
+    "look": 8,
+    "turn": 1,
+    "drive": 6,
+    "where_am_i": 1,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 730,
+  "final_pose": {
+    "x_mm": 53,
+    "y_mm": 265,
+    "heading_deg": 11.4
+  },
+  "success_claimed": true,
+  "note": "Found the brick straight away, approached in small steps, then backed off. Robot now faces the brick (bearing 2 deg), about 240-260 mm away. The camera's distance overstated range at long distance, so I checked it against odometry and the ultrasonic.",
+  "sim": {
+    "final_distance_to_brick_mm": 239,
+    "final_bearing_deg": 1.2,
+    "closest_to_brick_mm": 157,
+    "brick_at": [
+      108.0,
+      509.0
+    ]
+  }
+}

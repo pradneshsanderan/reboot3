@@ -1,5 +1,7 @@
 # Reboot3
 
+[![tests](https://github.com/pradneshsanderan/reboot3/actions/workflows/tests.yml/badge.svg)](https://github.com/pradneshsanderan/reboot3/actions/workflows/tests.yml)
+
 Turn the EV3 in your cupboard into an AI robot that sees.
 
 Clip a phone onto an EV3 rover, type *"find the red brick and stop next to it"*, and the
@@ -8,8 +10,10 @@ Claude or a free local model, and needs no new hardware.
 
 > **Status: Phase 1 complete, still in active development.** The agent completes its first
 > mission on real hardware: Claude Haiku and Claude Opus each went **10/10 on the real
-> robot**. They were evaluated alongside local models over ~250 simulator trials. See
-> [Results](#results) and [Currently working on](#currently-working-on).
+> robot**. They were evaluated alongside local models over ~370 simulator trials, including
+> a controlled test showing that the tool design, more than the model, is what keeps the
+> agent reliable when the camera misjudges distance. See [Results](#results) and
+> [Currently working on](#currently-working-on).
 
 ## Why
 
@@ -99,8 +103,37 @@ so every model meets the same misses and false alarms.
 - **The sim-to-real gap was in the sensor, and the tool design absorbed it.** On the real
   robot the camera's distance was accurate up close (1.04× at ~200 mm, against a tape) but
   over-read first sightings at 0.4–0.7 m by a median **1.45×**, most likely because the phone
-  mount's tilt shifted. Both models still went 10/10, because the tools make an agent close
-  in with small moves and look again, and the readings get accurate as it nears.
+  mount's tilt shifted. Both models still went 10/10. The test below shows why.
+
+### Does the tool design matter? A controlled test
+
+The real camera's fault suggested that the tools, not the models, were doing the work: drives
+are capped at 500 mm and the prompt says to close in with small moves and look again, so an
+agent re-measures as it nears the brick, where the camera is accurate. To test that, the
+simulator was given the **same fault** (distance over-read growing with range, fitted to the
+real measurements), and the agents were run with and without the small-step design. The
+**coarse** tools allow drives up to 1.5 m and drop the small-steps advice. Every safety stop
+stays, and nothing else changes. 20 seeded trials per cell, brick 0.5–1.1 m away.
+
+![Missions completed, by setup and model](docs/results.png)
+
+| Setup | Claude Haiku | Claude Opus |
+|---|---|---|
+| Realistic camera, normal tools | 19/20 | 20/20 |
+| Realistic camera, coarse tools | 19/20 | 19/20 |
+| Tilted camera, normal tools | 13/20 | **20/20** |
+| Tilted camera, coarse tools | **3/20** | **3/20** |
+
+- **With an accurate camera, the tool design hardly matters** (19–20/20 either way).
+- **With a faulty camera, it's what saves the run.** Opus went from 20/20 to 3/20 with the
+  coarse tools, and 17 of its 20 runs ran into the brick. It trusted the first, inflated
+  distance and drove there in one go (median longest drive 700 mm, up to 1.2 m). With the
+  500 mm cap it had to stop part-way and look again, by which point the reading was accurate.
+- **The bigger model only helped inside the good design.** With the normal tools Opus beat
+  Haiku 20/20 to 13/20 on the faulty camera (Haiku ran into the brick 6 times). With the
+  coarse tools both fell to 3/20, so the extra capability couldn't make up for the tools.
+- In short: a hard limit in the tools did more for reliability than switching to a model
+  that costs over 30 times as much.
 
 **How the evaluation is kept fair:**
 - Same seeded placements and noise for every model.
@@ -135,7 +168,8 @@ below the agent, in code the model can't change:
 
 These limits are why the same tools can be handed to a 3B local model that misbehaves
 (Llama's 0/10 runs) without risk. The worst outcome was a robot that wandered in small steps
-and then stopped.
+and then stopped. They aren't only a safety net: the [controlled test](#does-the-tool-design-matter-a-controlled-test)
+shows the 500 mm drive cap is also what keeps missions succeeding when a sensor is wrong.
 
 ## Lessons from real hardware
 
@@ -182,8 +216,8 @@ Most of these never show up in a simulator. Each was found from logged runs:
 - **Finishing the local-model evaluation:** Qwen 3 4B to 10 trials, plus a larger local model.
 - **A design-choice test:** the same real trials with the detector's colour and size checks
   switched off, to measure what they're worth.
-- **A realistic simulator calibrated from real data,** with distance noise that grows with
-  range, as measured on the robot.
+- **The tool-design test on the real robot:** the coarse tools with the camera as it is,
+  to confirm the simulator's result in the real world.
 - **Next mission:** fetch the brick to a box with a gripper, which needs planning over several
   steps.
 
@@ -303,11 +337,18 @@ python scripts/evaluate.py sim-haiku  --agent claude --model haiku --sim --trial
 python scripts/evaluate.py simr-haiku --agent claude --model haiku --sim --sim-realism realistic --trials 20
 python scripts/evaluate.py sim-qwen   --agent ollama --model qwen3:4b --sim --trials 10
 
+# the tool-design test: a camera that over-reads far away, with normal or coarse tools
+python scripts/evaluate.py simt-opus        --agent claude --model opus --sim --sim-realism tilted-camera --trials 20
+python scripts/evaluate.py simt-coarse-opus --agent claude --model opus --sim --sim-realism tilted-camera --tool-profile coarse --trials 20
+
 # real robot: prompts you to place the brick and type in a tape measurement
 python scripts/evaluate.py real-haiku --agent claude --model haiku --port COM8 --trials 10 --distance 400,700
 
 # the results table
 python scripts/evaluate.py --report evals/real-haiku evals/real-opus
+
+# the chart (needs matplotlib: pip install -e .[plot])
+python scripts/plot_results.py
 ```
 
 Claude runs through `claude -p` (your Claude Code plan) from an empty folder, with only the

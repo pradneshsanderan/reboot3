@@ -1,0 +1,34 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-04 02:36:51",
+  "seconds": 12.9,
+  "tool_calls": 12,
+  "errors": 0,
+  "tools": {
+    "look": 5,
+    "scan": 1,
+    "turn": 3,
+    "drive": 1,
+    "where_am_i": 1,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 350,
+  "final_pose": {
+    "x_mm": 336,
+    "y_mm": -99,
+    "heading_deg": 459.2
+  },
+  "success_claimed": true,
+  "note": "Scan found the brick at about 105 deg right. Turned, drove 350 mm, and lined up on it. The last look shows it dead ahead (-0.1 deg) at 212 mm. The camera's distances didn't agree with the distance driven (846 mm before the drive, 229 mm after a 350 mm drive), so the final distance is somewhat uncertain.",
+  "sim": {
+    "final_distance_to_brick_mm": 210,
+    "final_bearing_deg": 0.4,
+    "closest_to_brick_mm": 210,
+    "brick_at": [
+      563.0,
+      -140.0
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-04 03:00:57",
+  "seconds": 14.1,
+  "tool_calls": 11,
+  "errors": 0,
+  "tools": {
+    "look": 5,
+    "turn": 2,
+    "drive": 2,
+    "where_am_i": 1,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 430,
+  "final_pose": {
+    "x_mm": -178,
+    "y_mm": 392,
+    "heading_deg": -19.8
+  },
+  "success_claimed": true,
+  "note": "Turned toward the brick, drove 430 mm. Final look shows the brick about 2 deg off centre at 208 mm (the reading just before was 276 mm). Both are inside the 150-300 mm target and the robot never touched the brick. The camera's distance estimates were noisy.",
+  "sim": {
+    "final_distance_to_brick_mm": 201,
+    "final_bearing_deg": -0.1,
+    "closest_to_brick_mm": 201,
+    "brick_at": [
+      -246.0,
+      580.0
+    ]
+  }
+}

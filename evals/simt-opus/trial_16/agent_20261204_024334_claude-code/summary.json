@@ -1,0 +1,34 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-04 02:43:34",
+  "seconds": 13.5,
+  "tool_calls": 12,
+  "errors": 0,
+  "tools": {
+    "look": 5,
+    "scan": 1,
+    "turn": 3,
+    "drive": 1,
+    "where_am_i": 1,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 450,
+  "final_pose": {
+    "x_mm": -443,
+    "y_mm": 78,
+    "heading_deg": 277.5
+  },
+  "success_claimed": true,
+  "note": "Scan found the brick about 1050 mm away at -79 deg. Turned to it and drove 450 mm. Three looks put it 188-200 mm away almost dead ahead (bearing +1.2 deg). The scan had put it about 610 mm away after that drive, so the first long-range estimate was probably too far, or the brick moved.",
+  "sim": {
+    "final_distance_to_brick_mm": 195,
+    "final_bearing_deg": -0.9,
+    "closest_to_brick_mm": 195,
+    "brick_at": [
+      -632.0,
+      100.0
+    ]
+  }
+}

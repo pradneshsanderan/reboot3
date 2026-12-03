@@ -17,6 +17,8 @@ dependencies = ["pyserial>=3.5"]
 vision = ["opencv-python>=4.8", "numpy>=1.21"]
 # The MCP server for Claude Code. The Ollama agent needs nothing extra.
 agent = ["mcp>=2"]
+# The README chart (scripts/plot_results.py).
+plot = ["matplotlib>=3.5"]
 dev = ["pytest>=6"]
 
 [tool.setuptools.packages.find]

@@ -1,0 +1,33 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-04 02:45:09",
+  "seconds": 18.7,
+  "tool_calls": 16,
+  "errors": 0,
+  "tools": {
+    "look": 8,
+    "scan": 1,
+    "turn": 3,
+    "drive": 3,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 800,
+  "final_pose": {
+    "x_mm": 246,
+    "y_mm": 760,
+    "heading_deg": 370.6
+  },
+  "success_claimed": true,
+  "note": "Scanned, found the brick at about 20 deg right, and approached in steps. Stopped facing it (bearing 1.8 deg) with the camera reading about 182 mm, inside the 150-300 mm window. Early camera distance estimates were inconsistent; the last 50 mm step matched the reading change.",
+  "sim": {
+    "final_distance_to_brick_mm": 181,
+    "final_bearing_deg": 1.8,
+    "closest_to_brick_mm": 181,
+    "brick_at": [
+      292.0,
+      956.0
+    ]
+  }
+}
