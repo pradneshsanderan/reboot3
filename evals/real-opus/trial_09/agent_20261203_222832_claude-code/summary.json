@@ -1,0 +1,24 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-03 22:28:32",
+  "seconds": 28.4,
+  "tool_calls": 10,
+  "errors": 0,
+  "tools": {
+    "look": 4,
+    "scan": 1,
+    "turn": 2,
+    "drive": 2,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 304,
+  "final_pose": {
+    "x_mm": 206,
+    "y_mm": -217,
+    "heading_deg": 496.0
+  },
+  "success_claimed": true,
+  "note": "Scan found the brick at bearing 145\u00b0, about 590 mm away. Turned to face it and drove 300 mm in two steps. The last look shows it straight ahead (-2.9\u00b0) at 229 mm, without touching it."
+}
