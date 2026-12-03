@@ -35,3 +35,6 @@ evals/*/trial_*/mcp.json
 evals/*/trial_*/claude_stdout.json
 evals/*/trial_*/claude_stderr.txt
 evals/logs/
+
+# Camera photos from trials stay local (privacy and repo size); results and logs are kept
+evals/**/*.jpg
