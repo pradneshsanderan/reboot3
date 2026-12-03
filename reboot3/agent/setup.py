@@ -9,7 +9,7 @@ from pathlib import Path
 from ..brick import EV3Brick, FakeBrick, RobotConfig
 from ..brick.fake import FakeWorld
 from .prompts import DEFAULT_MISSION, MISSIONS
-from .tools import CameraEyes, RobotSession, SimEyes
+from .tools import REALISM, CameraEyes, RobotSession, SimEyes
 
 # The simulated robot matches the real rover: wheels on A/B, ultrasonic 1, gyro 2.
 SIM_CONFIG = RobotConfig(left_motor="A", right_motor="B", arm_motor=None, touch_port=None,
@@ -24,6 +24,11 @@ def add_robot_args(ap: argparse.ArgumentParser) -> None:
     ap.add_argument("--sim", action="store_true", help="simulated robot and camera, no hardware")
     ap.add_argument("--brick-at", default=None, metavar="X,Y",
                     help=f"simulator only: where the brick is, mm (default {SIM_BRICK_AT[0]:g},{SIM_BRICK_AT[1]:g})")
+    ap.add_argument("--sim-realism", default="ideal", choices=sorted(REALISM),
+                    help="simulator only: 'ideal' (perfect camera and wheels) or 'realistic' "
+                         "(the real camera's range, noisy sightings, misses, false alarms, wheel slip)")
+    ap.add_argument("--sim-seed", type=int, default=None,
+                    help="simulator only: seed for the realistic noise, to repeat a trial exactly")
     ap.add_argument("--camera", default="saved",
                     help="phone camera address, 'saved' (camera.json, the default) or 'none'")
     ap.add_argument("--mission", default=DEFAULT_MISSION, choices=sorted(MISSIONS))
@@ -33,10 +38,14 @@ def add_robot_args(ap: argparse.ArgumentParser) -> None:
     ap.add_argument("--runs-dir", default="runs", help="where each run's log folder goes (default runs/)")
 
 
-def sim_session(brick_at=SIM_BRICK_AT, **kwargs) -> RobotSession:
-    world = FakeWorld(wall_after_mm=SIM_WALL_AFTER_MM)
+def sim_session(brick_at=SIM_BRICK_AT, realism: str = "ideal", seed: int | None = None, **kwargs) -> RobotSession:
+    import random
+
+    r = REALISM[realism]
+    rng = random.Random(seed)
+    world = FakeWorld(wall_after_mm=SIM_WALL_AFTER_MM, turn_sd=r.turn_sd, drive_sd=r.drive_sd, rng=rng)
     brick = FakeBrick(SIM_CONFIG, world)
-    return RobotSession(brick, SimEyes(world, tuple(brick_at)), **kwargs)
+    return RobotSession(brick, SimEyes(world, tuple(brick_at), realism=r, rng=rng), **kwargs)
 
 
 def open_session(args: argparse.Namespace, agent: str, model: str | None = None,
@@ -47,8 +56,9 @@ def open_session(args: argparse.Namespace, agent: str, model: str | None = None,
         brick_at = SIM_BRICK_AT
         if args.brick_at:
             brick_at = tuple(float(v) for v in args.brick_at.split(","))
-        log(f"Simulated robot; brick at {brick_at[0]:g},{brick_at[1]:g} mm.")
-        return sim_session(brick_at, **common)
+        realism = getattr(args, "sim_realism", "ideal")
+        log(f"Simulated robot ({realism}); brick at {brick_at[0]:g},{brick_at[1]:g} mm.")
+        return sim_session(brick_at, realism, getattr(args, "sim_seed", None), **common)
 
     log(f"Connecting to the brick on {args.port}...")
     brick = EV3Brick.connect(args.port)

@@ -47,11 +47,15 @@ MAX_CALLS = 40
 CLAUDE_PROMPT = "Start the mission. Use only the robot tools."
 
 
-def world_args(args, p: Placement) -> list[str]:
+def world_args(args, p: Placement, trial: int = 0) -> list[str]:
     if args.sim:
         x, y = p.xy
+        realism = getattr(args, "sim_realism", "ideal")
         # "=" form: a value starting with "-" would otherwise read as an option.
-        return ["--sim", f"--brick-at={x},{y}", "--no-photos"]
+        # The noise seed depends only on the seed and trial, so every agent gets
+        # the same misses, false alarms and slips on trial k.
+        return ["--sim", f"--brick-at={x},{y}", "--no-photos", f"--sim-realism={realism}",
+                f"--sim-seed={getattr(args, 'seed', 1) * 1000 + trial}"]
     return ["--port", args.port]
 
 
@@ -119,7 +123,8 @@ def run_trial(args, i: int, p: Placement, eval_dir: Path) -> Trial | None:
     trial_dir = eval_dir / f"trial_{i:02d}"
     trial_dir.mkdir(parents=True, exist_ok=True)
     model = args.model or ("default" if args.agent == "claude" else "")
-    t = Trial(trial=i, agent=args.agent, model=model, world="sim" if args.sim else "real",
+    world = f"sim-{args.sim_realism}" if args.sim and args.sim_realism != "ideal" else ("sim" if args.sim else "real")
+    t = Trial(trial=i, agent=args.agent, model=model, world=world,
               placement={"distance_mm": p.distance_mm, "bearing_deg": p.bearing_deg, "xy_mm": p.xy})
     print(f"\nTrial {i}: brick {p.describe()}")
     if not args.sim:
@@ -128,7 +133,7 @@ def run_trial(args, i: int, p: Placement, eval_dir: Path) -> Trial | None:
             return None
 
     started = time.time()
-    w_args = world_args(args, p)
+    w_args = world_args(args, p, i)
     info = run_claude(args, trial_dir, w_args) if args.agent == "claude" else run_ollama(args, trial_dir, w_args)
     run = latest_run(trial_dir)
     if run is not None:
@@ -167,6 +172,8 @@ def main() -> None:
     ap.add_argument("--model", default=None, help="Ollama model, or a Claude model alias (default: Claude Code's)")
     ap.add_argument("--sim", action="store_true")
     ap.add_argument("--port", default="COM8")
+    ap.add_argument("--sim-realism", default="ideal", choices=["ideal", "realistic"],
+                    help="simulator: perfect camera and wheels, or noisy like the real robot")
     ap.add_argument("--trials", type=int, default=10)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--distance", default="500,1100", metavar="MIN,MAX",
