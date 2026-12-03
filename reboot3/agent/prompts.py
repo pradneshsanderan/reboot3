@@ -13,8 +13,11 @@ Directions: positive degrees and bearings are to the RIGHT. If a look says the b
 bearing_deg 20, turn(20) faces it. The robot's centre is the midpoint between its wheels; \
 distances are measured from there.
 
-Work in small steps: look, turn toward what you see, drive part of the way, look again. \
-If the brick isn't in view, scan. When you are finished, or you are stuck, call mission_done."""
+{steps}If the brick isn't in view, scan. When you are finished, or you are stuck, call mission_done."""
+
+# The advice to approach in steps is part of the normal ('bounded') tool profile.
+# The 'coarse' profile leaves it out, to measure what it's worth.
+SMALL_STEPS = "Work in small steps: look, turn toward what you see, drive part of the way, look again. "
 
 MISSIONS = {
     "find-brick": (
@@ -28,5 +31,5 @@ MISSIONS = {
 DEFAULT_MISSION = "find-brick"
 
 
-def system_prompt(mission: str = DEFAULT_MISSION) -> str:
-    return f"{ROBOT}\n\n{MISSIONS[mission]}"
+def system_prompt(mission: str = DEFAULT_MISSION, small_steps: bool = True) -> str:
+    return f"{ROBOT.format(steps=SMALL_STEPS if small_steps else '')}\n\n{MISSIONS[mission]}"

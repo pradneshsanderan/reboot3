@@ -174,12 +174,12 @@ def report(evals: list[Path]) -> str:
     groups: dict[tuple, list[Trial]] = {}
     for e in evals:
         for t in load(e / "results.jsonl"):
-            groups.setdefault((t.agent, t.model, t.world), []).append(t)
+            groups.setdefault((e.name, t.agent, t.model, t.world), []).append(t)
     lines = [
-        "| Agent | Model | World | Success | Median final distance | Median time | Median tool calls | Median cost | Failures |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "| Evaluation | Agent | Model | World | Success | Median final distance | Median time | Median tool calls | Median cost | Failures |",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
-    for (agent, model, world), trials in sorted(groups.items()):
+    for (name, agent, model, world), trials in sorted(groups.items()):
         ok = sum(t.success for t in trials)
         failures: dict[str, int] = {}
         for t in trials:
@@ -187,7 +187,7 @@ def report(evals: list[Path]) -> str:
                 failures[t.failure] = failures.get(t.failure, 0) + 1
         fail_text = ", ".join(f"{k} {v}" for k, v in sorted(failures.items(), key=lambda kv: -kv[1])) or "-"
         lines.append(
-            f"| {agent} | {model} | {world} | {ok}/{len(trials)} ({100 * ok / len(trials):.0f}%) "
+            f"| {name} | {agent} | {model} | {world} | {ok}/{len(trials)} ({100 * ok / len(trials):.0f}%) "
             f"| {_fmt(_median(t.final_distance_mm for t in trials), 0, ' mm')} "
             f"| {_fmt(_median(t.seconds for t in trials), 0, ' s')} "
             f"| {_fmt(_median(t.tool_calls for t in trials))} "

@@ -9,7 +9,7 @@ from pathlib import Path
 from ..brick import EV3Brick, FakeBrick, RobotConfig
 from ..brick.fake import FakeWorld
 from .prompts import DEFAULT_MISSION, MISSIONS
-from .tools import REALISM, CameraEyes, RobotSession, SimEyes
+from .tools import REALISM, TOOL_PROFILES, CameraEyes, RobotSession, SimEyes
 
 # The simulated robot matches the real rover: wheels on A/B, ultrasonic 1, gyro 2.
 SIM_CONFIG = RobotConfig(left_motor="A", right_motor="B", arm_motor=None, touch_port=None,
@@ -33,6 +33,9 @@ def add_robot_args(ap: argparse.ArgumentParser) -> None:
                     help="phone camera address, 'saved' (camera.json, the default) or 'none'")
     ap.add_argument("--mission", default=DEFAULT_MISSION, choices=sorted(MISSIONS))
     ap.add_argument("--no-photos", action="store_true", help="don't save a photo for every look")
+    ap.add_argument("--tool-profile", default="bounded", choices=sorted(TOOL_PROFILES),
+                    help="'bounded' (normal: drives up to 500 mm, advice to approach in small steps) or "
+                         "'coarse' (drives up to 1500 mm, no such advice; for measuring the tool design)")
     ap.add_argument("--max-calls", type=int, default=0,
                     help="end a run after this many tool calls (default 0: no limit)")
     ap.add_argument("--runs-dir", default="runs", help="where each run's log folder goes (default runs/)")
@@ -51,7 +54,8 @@ def sim_session(brick_at=SIM_BRICK_AT, realism: str = "ideal", seed: int | None 
 def open_session(args: argparse.Namespace, agent: str, model: str | None = None,
                  log=lambda msg: print(msg, file=sys.stderr)) -> RobotSession:
     common = dict(agent=agent, model=model, mission=args.mission, save_photos=not args.no_photos,
-                  runs_dir=Path(getattr(args, "runs_dir", "runs")), max_calls=getattr(args, "max_calls", 0))
+                  runs_dir=Path(getattr(args, "runs_dir", "runs")), max_calls=getattr(args, "max_calls", 0),
+                  tool_profile=getattr(args, "tool_profile", "bounded"))
     if args.sim:
         brick_at = SIM_BRICK_AT
         if args.brick_at:

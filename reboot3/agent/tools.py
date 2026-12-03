@@ -33,7 +33,14 @@ TURN_TOLERANCE_DEG = 3.0  # turns are topped up while the gyro says they're furt
 CLEARANCE_MM = 150.0  # forward drives stop this far short of anything the ultrasonic sees
 SCAN_STEP_DEG = 45.0  # the camera sees about 53 deg across, so 8 steps cover a full circle
 
-TOOL_SPECS: list[dict] = [
+# Tool profiles, to measure what the tool design is worth. 'bounded' is the normal
+# one. 'coarse' allows drives up to the driver's own 1500 mm limit and drops the
+# prompt's advice to approach in small steps; every safety stop stays.
+TOOL_PROFILES = {"bounded": 500.0, "coarse": 1500.0}
+
+
+def tool_specs(max_drive_mm: float = MAX_DRIVE_MM) -> list[dict]:
+    return [
     {
         "name": "look",
         "description": (
@@ -58,7 +65,7 @@ TOOL_SPECS: list[dict] = [
     {
         "name": "drive",
         "description": (
-            f"Drive straight. Positive mm = forward, negative = backward. At most {MAX_DRIVE_MM:.0f} "
+            f"Drive straight. Positive mm = forward, negative = backward. At most {max_drive_mm:.0f} "
             f"mm per call. Forward drives stop {CLEARANCE_MM:.0f} mm short of anything the "
             "ultrasonic sensor sees, and report it. Returns how far the robot really moved."
         ),
@@ -110,8 +117,10 @@ TOOL_SPECS: list[dict] = [
             "required": ["success", "note"],
         },
     },
-]
+    ]
 
+
+TOOL_SPECS: list[dict] = tool_specs()
 TOOL_NAMES = [t["name"] for t in TOOL_SPECS]
 
 
@@ -210,6 +219,9 @@ class SimRealism:
     false_alarm_rate: float = 0.0  # chance a look reports a brick where there is none
     turn_sd: float = 0.0  # random slip per turn, as a fraction
     drive_sd: float = 0.0  # random slip per drive, as a fraction
+    # Distance over-read that grows with range, like a camera whose tilt has shifted:
+    # sightings read (1 + far_overread_per_mm * (d - 150)) times the true distance d.
+    far_overread_per_mm: float = 0.0
 
 
 IDEAL = SimRealism()
@@ -222,7 +234,11 @@ REALISTIC = SimRealism(
     turn_sd=0.03,  # measured: real turns of 6-90 deg landed within 2 deg
     drive_sd=0.03,  # assumed
 )
-REALISM = {"ideal": IDEAL, "realistic": REALISTIC}
+# REALISTIC plus the camera fault found in the real trials: accurate up close
+# (1.04x at ~200 mm, against a tape) but a median 1.45x at 430-670 mm and up to
+# 2.16x, as the phone mount's tilt had shifted. A straight line through those.
+TILTED_CAMERA = replace(REALISTIC, far_overread_per_mm=0.0012)
+REALISM = {"ideal": IDEAL, "realistic": REALISTIC, "tilted-camera": TILTED_CAMERA}
 
 
 class SimEyes:
@@ -263,6 +279,8 @@ class SimEyes:
         # The real camera calls it near when its bottom edge reaches the bottom of the
         # frame, about 170-200 mm ahead of the robot's centre.
         near = forward < 200
+        if r.far_overread_per_mm:
+            dist *= 1 + r.far_overread_per_mm * max(dist - 150, 0)
         if r.distance_sd:
             dist *= 1 + rng.gauss(0, r.distance_sd)
         if r.bearing_sd_deg:
@@ -290,8 +308,11 @@ class RobotSession:
     def __init__(self, brick: Brick, eyes: Eyes | None = None, *, agent: str = "unknown",
                  model: str | None = None, mission: str | None = None,
                  runs_dir: Path = Path("runs"), save_photos: bool = True,
-                 camera_error: str | None = None, max_calls: int = 0):
+                 camera_error: str | None = None, max_calls: int = 0, tool_profile: str = "bounded"):
         self.brick = brick
+        self.tool_profile = tool_profile
+        self.max_drive_mm = TOOL_PROFILES[tool_profile]
+        self.tool_specs = tool_specs(self.max_drive_mm)
         # With max_calls, a run ends after that many tool calls, and later calls are
         # refused (they don't start a new run), so every agent gets the same budget.
         self.max_calls = max_calls
@@ -417,8 +438,8 @@ class RobotSession:
 
     # --- the tools ----------------------------------------------------------
     def tool_drive(self, distance_mm: float) -> dict:
-        if abs(distance_mm) > MAX_DRIVE_MM:
-            return {"ok": False, "error": f"at most {MAX_DRIVE_MM:.0f} mm per drive; split it into steps"}
+        if abs(distance_mm) > self.max_drive_mm:
+            return {"ok": False, "error": f"at most {self.max_drive_mm:.0f} mm per drive; split it into steps"}
         before = self.tracker.pose
         result = self.tracker.drive(distance_mm)
         self._last_move = time.monotonic()
