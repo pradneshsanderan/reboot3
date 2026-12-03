@@ -62,7 +62,7 @@ def test_report_table(tmp_path):
     append(e / "results.jsonl", trial(seconds=30, tool_calls=8))
     append(e / "results.jsonl", trial(trial=2, final_distance_mm=500, seconds=50, tool_calls=12))
     table = report([e])
-    assert "| claude | m | sim | 1/2 (50%) |" in table and "stopped too far 1" in table
+    assert "| e | claude | m | sim | 1/2 (50%) |" in table and "stopped too far 1" in table
 
 
 def test_negative_brick_positions_reach_the_simulator():
@@ -127,3 +127,29 @@ def test_realistic_sim_wheels_slip_unseen_by_the_odometry(tmp_path):
     actual = s.brick.world.y_mm
     assert believed == pytest.approx(900, abs=5)
     assert actual != pytest.approx(believed, abs=1)
+
+
+def test_tilted_camera_over_reads_far_more_than_near(tmp_path):
+    from reboot3.agent.tools import TILTED_CAMERA, replace
+
+    quiet = replace(TILTED_CAMERA, distance_sd=0, bearing_sd_deg=0, miss_rate=0, false_alarm_rate=0)
+    import reboot3.agent.tools as tools
+    tools.REALISM["_quiet_tilt"] = quiet
+    try:
+        near = sim_session((0, 300), "_quiet_tilt", 1, runs_dir=tmp_path, agent="t").call("look")["distance_mm"]
+        far = sim_session((0, 650), "_quiet_tilt", 1, runs_dir=tmp_path, agent="t").call("look")["distance_mm"]
+    finally:
+        del tools.REALISM["_quiet_tilt"]
+    assert 300 < near < 380  # ~1.18x at 300 mm
+    assert 1000 < far < 1100  # ~1.6x at 650 mm, as the real camera read
+
+
+def test_coarse_profile_allows_long_drives_and_drops_the_advice(tmp_path):
+    from reboot3.agent.prompts import system_prompt
+
+    bounded = sim_session((0, 3000), runs_dir=tmp_path, agent="t")
+    coarse = sim_session((0, 3000), runs_dir=tmp_path, agent="t", tool_profile="coarse")
+    assert bounded.call("drive", {"distance_mm": 1000})["ok"] is False
+    assert coarse.call("drive", {"distance_mm": 1000})["ok"] is True
+    assert "1500 mm" in next(t for t in coarse.tool_specs if t["name"] == "drive")["description"]
+    assert "small steps" in system_prompt() and "small steps" not in system_prompt(small_steps=False)

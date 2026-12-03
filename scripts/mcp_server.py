@@ -30,7 +30,8 @@ import mcp.types as types
 from mcp.server.lowlevel import Server
 from mcp.server.stdio import stdio_server
 
-from reboot3.agent import TOOL_SPECS, open_session, system_prompt
+from reboot3.agent import open_session, system_prompt
+from reboot3.agent.tools import TOOL_PROFILES, tool_specs
 from reboot3.agent.prompts import MISSIONS
 from reboot3.brick import BrickError
 
@@ -55,7 +56,7 @@ def build_server(args: argparse.Namespace) -> tuple[Server, dict]:
     async def list_tools(ctx, params) -> types.ListToolsResult:
         return types.ListToolsResult(tools=[
             types.Tool(name=t["name"], description=t["description"], input_schema=t["parameters"])
-            for t in TOOL_SPECS
+            for t in tool_specs(TOOL_PROFILES[args.tool_profile])
         ])
 
     async def call_tool(ctx, params: types.CallToolRequestParams) -> types.CallToolResult:
@@ -77,12 +78,13 @@ def build_server(args: argparse.Namespace) -> tuple[Server, dict]:
             raise ValueError(f"no mission called {params.name}")
         session().mission = mission
         return types.GetPromptResult(messages=[types.PromptMessage(
-            role="user", content=types.TextContent(type="text", text=system_prompt(mission)))])
+            role="user", content=types.TextContent(
+                type="text", text=system_prompt(mission, small_steps=args.tool_profile == "bounded")))])
 
     return Server(
         "robot-sim" if args.sim else "robot",
         version="0.1.0",
-        instructions=system_prompt(args.mission),
+        instructions=system_prompt(args.mission, small_steps=args.tool_profile == "bounded"),
         on_list_tools=list_tools,
         on_call_tool=call_tool,
         on_list_prompts=list_prompts,
