@@ -1,0 +1,14 @@
+  look({}) -> {"ok": true, "brick_seen": false, "ultrasonic_ahead_mm": 1500}
+  scan({}) -> {"ok": true, "brick_seen": true, "times_seen": 1, "bearing_deg": 104.0, "distance_mm": 580, "near": false, "ultrasonic": [{"direction_deg": 0, "mm": 1500}, {"direction_deg": 45, "mm": 2121}, {"direction_deg": 90, "mm": null}, {"direction_deg": 135, "mm": null}, {"direction_deg": 180, "mm": null}, {"direction_deg": -135, "mm": null}, {"direction_deg": -90, "mm": null}, {"direction_deg": -45, "mm": 2121}], "pose": {"x_mm": 0, "y_mm": 0, "heading_deg": 360.0}}
+  turn({"degrees": 104}) -> {"ok": true, "turned_deg": 104.0, "completed": true, "pose": {"x_mm": 0, "y_mm": 0, "heading_deg": 464.0}}
+  look({}) -> {"ok": true, "brick_seen": true, "bearing_deg": -0.0, "distance_mm": 580, "near": false, "ultrasonic_ahead_mm": null}
+  drive({"distance_mm": 200}) -> {"ok": true, "moved_mm": 200, "completed": true, "pose": {"x_mm": 194, "y_mm": -48, "heading_deg": 464.0}}
+  look({}) -> {"ok": true, "brick_seen": true, "bearing_deg": -0.1, "distance_mm": 380, "near": false, "ultrasonic_ahead_mm": null}
+  drive({"distance_mm": 100}) -> {"ok": true, "moved_mm": 100, "completed": true, "pose": {"x_mm": 291, "y_mm": -73, "heading_deg": 464.0}}
+  drive({"distance_mm": 100}) -> {"ok": true, "moved_mm": 100, "completed": true, "pose": {"x_mm": 389, "y_mm": -97, "heading_deg": 464.0}}
+  drive({"distance_mm": 100}) -> {"ok": true, "moved_mm": 100, "completed": true, "pose": {"x_mm": 486, "y_mm": -121, "heading_deg": 464.0}}
+  drive({"distance_mm": 130}) -> {"ok": true, "moved_mm": 130, "completed": true, "pose": {"x_mm": 612, "y_mm": -153, "heading_deg": 464.0}}
+  drive({"distance_mm": 100}) -> {"ok": true, "moved_mm": 100, "completed": true, "pose": {"x_mm": 709, "y_mm": -177, "heading_deg": 464.0}}
+  look({}) -> {"ok": true, "brick_seen": false, "ultrasonic_ahead_mm": null}
+  scan({}) -> {"ok": true, "brick_seen": false, "times_seen": 0, "ultrasonic": [{"direction_deg": 0, "mm": null}, {"direction_deg": 45, "mm": null}, {"direction_deg": 90, "mm": null}, {"direction_deg": 135, "mm": null}, {"direction_deg": 180, "mm": null}, {"direction_deg": -135, "mm": 1956}, {"direction_deg": -90, "mm": 1728}, {"direction_deg": -45, "mm": null}], "pose": {"x_mm": 709, "y_mm": -177, "heading_deg": 824.0}}
+  mission_done({"note": "Brick not visible after moving past it. Camera can't see brick closer than 150mm, but robot is now 80mm away. Mission failed.", "success": false}) -> {"ok": true}

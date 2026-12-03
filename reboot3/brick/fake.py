@@ -8,6 +8,7 @@ driving into it stalls), or make turns slip the way wheels do on a smooth floor.
 from __future__ import annotations
 
 import math
+import random
 from dataclasses import dataclass, field
 
 from .base import Brick, MoveResult, RobotConfig
@@ -32,6 +33,11 @@ class FakeWorld:
     # The robot really turns this many times what it was asked (wheels slipping).
     # The wheel counts still report the commanded turn; the gyro sees the real one.
     turn_slip: float = 1.0
+    # Random slip on top of that, as a fraction (0.03 = each turn or drive is off
+    # by ~3%). The wheel counts still report the commanded move.
+    turn_sd: float = 0.0
+    drive_sd: float = 0.0
+    rng: random.Random = field(default_factory=random.Random, repr=False)
     log: list[str] = field(default_factory=list)
 
     def __post_init__(self):
@@ -64,9 +70,10 @@ class FakeBrick(Brick):
         wall = w.wall_ahead_mm(max_angle_deg=89.9)
         if travel > 0 and wall is not None and travel > wall:
             travel, stalled = wall, True
+        real = travel * (1 + w.rng.gauss(0, w.drive_sd)) if w.drive_sd else travel
         rad = math.radians(w.heading_deg)
-        w.x_mm += travel * math.sin(rad)
-        w.y_mm += travel * math.cos(rad)
+        w.x_mm += real * math.sin(rad)
+        w.y_mm += real * math.cos(rad)
         w.log.append(f"drive {distance_mm:g}")
         deg = self.config.wheel_degrees_for_distance(travel)
         return MoveResult(
@@ -80,7 +87,9 @@ class FakeBrick(Brick):
     def turn(self, degrees: float, speed: int = 20) -> MoveResult:
         self._check_limit(degrees, self.config.max_turn_deg, "turn (degrees)")
         self._check_speed(speed)
-        self.world.heading_deg += degrees * self.world.turn_slip
+        w = self.world
+        slip = w.turn_slip * (1 + w.rng.gauss(0, w.turn_sd)) if w.turn_sd else w.turn_slip
+        w.heading_deg += degrees * slip
         self.world.log.append(f"turn {degrees:g}")
         deg = self.config.wheel_degrees_for_turn(degrees)
         return MoveResult(

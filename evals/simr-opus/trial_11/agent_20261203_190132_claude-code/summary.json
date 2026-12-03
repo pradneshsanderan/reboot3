@@ -1,0 +1,32 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-03 19:01:32",
+  "seconds": 5.8,
+  "tool_calls": 7,
+  "errors": 0,
+  "tools": {
+    "look": 3,
+    "turn": 1,
+    "drive": 2,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 250,
+  "final_pose": {
+    "x_mm": 49,
+    "y_mm": 245,
+    "heading_deg": 11.4
+  },
+  "success_claimed": true,
+  "note": "Brick seen at 12\u00b0 and 539 mm; turned toward it and drove 250 mm. Final look: brick dead ahead (bearing -0.4\u00b0) at 271 mm, inside the 150-300 mm target.",
+  "sim": {
+    "final_distance_to_brick_mm": 268,
+    "final_bearing_deg": 1.1,
+    "closest_to_brick_mm": 268,
+    "brick_at": [
+      108.0,
+      509.0
+    ]
+  }
+}

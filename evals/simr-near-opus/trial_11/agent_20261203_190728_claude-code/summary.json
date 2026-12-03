@@ -1,0 +1,32 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-03 19:07:28",
+  "seconds": 6.1,
+  "tool_calls": 5,
+  "errors": 0,
+  "tools": {
+    "look": 2,
+    "turn": 1,
+    "drive": 1,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 150,
+  "final_pose": {
+    "x_mm": 30,
+    "y_mm": 147,
+    "heading_deg": 11.4
+  },
+  "success_claimed": true,
+  "note": "Saw the brick at 425 mm, turned 11 deg toward it, and drove 150 mm. The last look puts the brick 0.9 deg off-centre and 247 mm from the robot's centre, so it is facing the brick within the 150-300 mm range.",
+  "sim": {
+    "final_distance_to_brick_mm": 257,
+    "final_bearing_deg": 0.9,
+    "closest_to_brick_mm": 257,
+    "brick_at": [
+      85.0,
+      401.0
+    ]
+  }
+}

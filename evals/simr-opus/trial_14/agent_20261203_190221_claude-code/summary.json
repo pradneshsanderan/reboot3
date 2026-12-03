@@ -1,0 +1,33 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-03 19:02:21",
+  "seconds": 12.4,
+  "tool_calls": 12,
+  "errors": 0,
+  "tools": {
+    "look": 5,
+    "scan": 1,
+    "turn": 3,
+    "drive": 2,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 260,
+  "final_pose": {
+    "x_mm": -257,
+    "y_mm": 38,
+    "heading_deg": 274.9
+  },
+  "success_claimed": true,
+  "note": "A scan found the brick about 84\u00b0 to the left. The robot turned toward it and drove about 260 mm. It stopped facing the brick (bearing 1.1\u00b0) about 254 mm away and didn't touch it.",
+  "sim": {
+    "final_distance_to_brick_mm": 263,
+    "final_bearing_deg": 0.6,
+    "closest_to_brick_mm": 263,
+    "brick_at": [
+      -516.0,
+      63.0
+    ]
+  }
+}

@@ -22,12 +22,15 @@ DEFAULT_HOST = "http://localhost:11434"
 Chat = Callable[[list[dict], list[dict]], dict]  # (messages, tools) -> assistant message
 
 
-def ollama_chat(host: str, model: str, num_ctx: int = 8192, timeout_s: float = 300.0) -> Chat:
+def ollama_chat(host: str, model: str, num_ctx: int = 8192, timeout_s: float = 300.0,
+                max_reply_tokens: int = 4096) -> Chat:
+    """`max_reply_tokens` caps one reply, thinking included: a thinking model that
+    loses the brick can otherwise reason for many minutes before its next move."""
     url = host.rstrip("/") + "/api/chat"
 
     def chat(messages: list[dict], tools: list[dict]) -> dict:
         body = {"model": model, "messages": messages, "tools": tools, "stream": False,
-                "options": {"temperature": 0, "num_ctx": num_ctx}}
+                "options": {"temperature": 0, "num_ctx": num_ctx, "num_predict": max_reply_tokens}}
         req = urllib.request.Request(url, json.dumps(body).encode(), {"Content-Type": "application/json"})
         try:
             with urllib.request.urlopen(req, timeout=timeout_s) as r:
@@ -37,6 +40,8 @@ def ollama_chat(host: str, model: str, num_ctx: int = 8192, timeout_s: float = 3
             raise RuntimeError(f"Ollama said {e.code}: {detail}") from None
         except urllib.error.URLError as e:
             raise RuntimeError(f"can't reach Ollama at {host} ({e.reason}). Is `ollama serve` running?") from None
+        except TimeoutError:
+            raise RuntimeError(f"the model took more than {timeout_s:.0f} s to reply") from None
 
     return chat
 

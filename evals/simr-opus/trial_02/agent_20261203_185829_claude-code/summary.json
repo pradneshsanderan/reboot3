@@ -1,0 +1,33 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-03 18:58:29",
+  "seconds": 10.4,
+  "tool_calls": 13,
+  "errors": 0,
+  "tools": {
+    "look": 5,
+    "scan": 1,
+    "turn": 3,
+    "drive": 3,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 720,
+  "final_pose": {
+    "x_mm": -686,
+    "y_mm": 217,
+    "heading_deg": 283.5
+  },
+  "success_claimed": true,
+  "note": "Scan found the brick at -78 deg, ~920 mm. Turned to it and approached in steps; final look shows brick at bearing 3.5 deg, 257 mm, no contact.",
+  "sim": {
+    "final_distance_to_brick_mm": 249,
+    "final_bearing_deg": 2.2,
+    "closest_to_brick_mm": 249,
+    "brick_at": [
+      -918.0,
+      281.0
+    ]
+  }
+}

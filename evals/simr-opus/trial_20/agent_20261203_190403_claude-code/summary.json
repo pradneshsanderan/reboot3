@@ -1,0 +1,33 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-03 19:04:03",
+  "seconds": 13.6,
+  "tool_calls": 15,
+  "errors": 0,
+  "tools": {
+    "look": 7,
+    "scan": 1,
+    "turn": 3,
+    "drive": 3,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 680,
+  "final_pose": {
+    "x_mm": -679,
+    "y_mm": -45,
+    "heading_deg": 266.2
+  },
+  "success_claimed": true,
+  "note": "Scanned, found the brick about 0.9 m to the left, turned to face it and approached in steps. The final look shows the brick dead ahead (-0.8 deg) at about 212 mm, without touching it.",
+  "sim": {
+    "final_distance_to_brick_mm": 218,
+    "final_bearing_deg": -0.9,
+    "closest_to_brick_mm": 218,
+    "brick_at": [
+      -888.0,
+      -62.0
+    ]
+  }
+}

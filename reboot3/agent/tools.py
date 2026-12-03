@@ -197,16 +197,48 @@ class CameraEyes:
         return max(det.w, det.h) * slant / self.ground.focal_px
 
 
+@dataclass(frozen=True)
+class SimRealism:
+    """How much the simulator behaves like the real robot. IDEAL is a perfect
+    camera and perfect wheels. REALISTIC is set from the real robot where it has
+    been measured, and assumed where it hasn't (marked)."""
+
+    max_range_mm: float = 2500.0  # how far the camera can spot the brick
+    distance_sd: float = 0.0  # error of a sighting's distance, as a fraction
+    bearing_sd_deg: float = 0.0  # error of a sighting's bearing
+    miss_rate: float = 0.0  # chance a look misses a brick that is in view
+    false_alarm_rate: float = 0.0  # chance a look reports a brick where there is none
+    turn_sd: float = 0.0  # random slip per turn, as a fraction
+    drive_sd: float = 0.0  # random slip per drive, as a fraction
+
+
+IDEAL = SimRealism()
+REALISTIC = SimRealism(
+    max_range_mm=1200.0,  # measured: the real camera first spotted the brick at 1176 mm
+    distance_sd=0.06,  # assumed; checked against tape measurements in the real trials
+    bearing_sd_deg=1.5,  # assumed; the real looks agreed to within ~2 deg
+    miss_rate=0.05,  # assumed
+    false_alarm_rate=0.03,  # assumed: pink bedsheet flowers once passed for the brick
+    turn_sd=0.03,  # measured: real turns of 6-90 deg landed within 2 deg
+    drive_sd=0.03,  # assumed
+)
+REALISM = {"ideal": IDEAL, "realistic": REALISTIC}
+
+
 class SimEyes:
     """A pretend camera for the simulated robot: sees a brick placed on the fake floor."""
 
     def __init__(self, world, brick_xy: tuple[float, float], half_fov_deg: float = 26.5,
-                 min_forward_mm: float = 150.0, max_range_mm: float = 2500.0):
+                 min_forward_mm: float = 150.0, realism: SimRealism = IDEAL, rng=None):
+        import random
+
         self.world = world
         self.brick_xy = brick_xy
         self.half_fov_deg = half_fov_deg
         self.min_forward_mm = min_forward_mm
-        self.max_range_mm = max_range_mm
+        self.realism = realism
+        self.max_range_mm = realism.max_range_mm
+        self.rng = rng or random.Random()
 
     def relative(self) -> tuple[float, float]:
         """(bearing deg, distance mm) of the brick from the robot's true pose."""
@@ -215,13 +247,27 @@ class SimEyes:
         return _wrap(bearing), math.hypot(dx, dy)
 
     def see(self, after: float = 0.0, save_to: Path | None = None) -> Sighting | None:
+        r, rng = self.realism, self.rng
         bearing, dist = self.relative()
         forward = dist * math.cos(math.radians(bearing))
-        if abs(bearing) > self.half_fov_deg or forward < self.min_forward_mm or dist > self.max_range_mm:
+        in_view = abs(bearing) <= self.half_fov_deg and forward >= self.min_forward_mm and dist <= self.max_range_mm
+        if in_view and r.miss_rate and rng.random() < r.miss_rate:
+            in_view = False
+        if not in_view:
+            if r.false_alarm_rate and rng.random() < r.false_alarm_rate:
+                # Something brick-coloured on the floor somewhere in view.
+                fake_b = rng.uniform(-self.half_fov_deg, self.half_fov_deg)
+                fake_d = rng.uniform(250, min(900, self.max_range_mm))
+                return Sighting(round(fake_b, 1), round(fake_d), near=False)
             return None
         # The real camera calls it near when its bottom edge reaches the bottom of the
         # frame, about 170-200 mm ahead of the robot's centre.
-        return Sighting(round(bearing, 1), round(dist), near=forward < 200)
+        near = forward < 200
+        if r.distance_sd:
+            dist *= 1 + rng.gauss(0, r.distance_sd)
+        if r.bearing_sd_deg:
+            bearing += rng.gauss(0, r.bearing_sd_deg)
+        return Sighting(round(bearing, 1), round(dist), near=near)
 
 
 def _wrap(deg: float) -> float:
