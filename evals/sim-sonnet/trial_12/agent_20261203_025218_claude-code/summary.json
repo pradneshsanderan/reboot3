@@ -1,0 +1,33 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-03 02:52:18",
+  "seconds": 6.1,
+  "tool_calls": 9,
+  "errors": 0,
+  "tools": {
+    "look": 4,
+    "scan": 1,
+    "turn": 1,
+    "drive": 2,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 810,
+  "final_pose": {
+    "x_mm": -476,
+    "y_mm": 655,
+    "heading_deg": 324.0
+  },
+  "success_claimed": true,
+  "note": "Found the red brick by scanning, drove toward it in two steps, and stopped facing it (bearing 0.1 deg) at 250 mm by the camera's estimate.",
+  "sim": {
+    "final_distance_to_brick_mm": 250,
+    "final_bearing_deg": 0.1,
+    "closest_to_brick_mm": 250,
+    "brick_at": [
+      -623.0,
+      858.0
+    ]
+  }
+}

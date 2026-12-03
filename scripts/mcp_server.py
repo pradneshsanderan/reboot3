@@ -19,8 +19,10 @@ from __future__ import annotations
 import argparse
 import contextlib
 import json
+import os
 import sys
 import threading
+from pathlib import Path
 
 import anyio
 import anyio.to_thread
@@ -94,6 +96,9 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     add_robot_args(ap)
     args = ap.parse_args()
+    args.runs_dir = str(Path(args.runs_dir).resolve())
+    # camera.json and runs/ live in the project folder, wherever the client starts us from.
+    os.chdir(Path(__file__).resolve().parent.parent)
     server, state = build_server(args)
 
     async def serve():

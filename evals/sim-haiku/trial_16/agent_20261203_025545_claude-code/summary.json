@@ -1,0 +1,33 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-03 02:55:45",
+  "seconds": 9.0,
+  "tool_calls": 9,
+  "errors": 0,
+  "tools": {
+    "look": 4,
+    "scan": 1,
+    "turn": 1,
+    "drive": 2,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 390,
+  "final_pose": {
+    "x_mm": -386,
+    "y_mm": 61,
+    "heading_deg": 279.0
+  },
+  "success_claimed": true,
+  "note": "A scan found the red brick at bearing -81\u00b0 about 640 mm away. I turned to face it, drove forward in steps, and a look reported it dead ahead (bearing 0\u00b0) at 250 mm. The robot is facing the brick and has not touched it.",
+  "sim": {
+    "final_distance_to_brick_mm": 250,
+    "final_bearing_deg": -0.0,
+    "closest_to_brick_mm": 250,
+    "brick_at": [
+      -632.0,
+      100.0
+    ]
+  }
+}

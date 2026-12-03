@@ -1,0 +1,32 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-03 02:55:59",
+  "seconds": 4.4,
+  "tool_calls": 6,
+  "errors": 0,
+  "tools": {
+    "look": 3,
+    "turn": 1,
+    "drive": 1,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 380,
+  "final_pose": {
+    "x_mm": -79,
+    "y_mm": 371,
+    "heading_deg": -12.0
+  },
+  "success_claimed": true,
+  "note": "Found the red brick at 630 mm, turned 12 deg left to face it (bearing now 0), then drove 380 mm forward. The final look reports it dead ahead at 250 mm, with the ultrasonic reading 1154 mm, so the robot stopped short of it and is facing it.",
+  "sim": {
+    "final_distance_to_brick_mm": 250,
+    "final_bearing_deg": -0.0,
+    "closest_to_brick_mm": 250,
+    "brick_at": [
+      -131.0,
+      616.0
+    ]
+  }
+}
