@@ -1,0 +1,24 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-03 22:20:25",
+  "seconds": 26.6,
+  "tool_calls": 15,
+  "errors": 0,
+  "tools": {
+    "look": 7,
+    "drive": 3,
+    "turn": 3,
+    "where_am_i": 1,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 603,
+  "final_pose": {
+    "x_mm": -8,
+    "y_mm": 401,
+    "heading_deg": 8.5
+  },
+  "success_claimed": true,
+  "note": "The robot stopped facing the red brick (bearing 1.0\u00b0) with the brick 243 mm away by camera. A 100 mm back-and-forth test confirmed the near distance readings; the first long-range reading had overestimated the distance by about 120 mm."
+}
