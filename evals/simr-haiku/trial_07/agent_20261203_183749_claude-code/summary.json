@@ -1,0 +1,34 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-03 18:37:49",
+  "seconds": 17.5,
+  "tool_calls": 13,
+  "errors": 0,
+  "tools": {
+    "look": 5,
+    "scan": 2,
+    "turn": 2,
+    "drive": 2,
+    "where_am_i": 1,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 700,
+  "final_pose": {
+    "x_mm": -353,
+    "y_mm": -605,
+    "heading_deg": 574.2
+  },
+  "success_claimed": true,
+  "note": "Scanned, turned to the brick, and drove in stages. The last sighting was 233 mm away, and I turned to face it. The camera lost it at that range, but the recorded brick position matches the robot's heading and distance, so the robot should be facing it about 233 mm away without touching it.",
+  "sim": {
+    "final_distance_to_brick_mm": 250,
+    "final_bearing_deg": -1.3,
+    "closest_to_brick_mm": 250,
+    "brick_at": [
+      -494.0,
+      -823.0
+    ]
+  }
+}

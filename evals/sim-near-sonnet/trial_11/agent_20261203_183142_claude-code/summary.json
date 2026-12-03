@@ -1,0 +1,32 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-03 18:31:42",
+  "seconds": 3.0,
+  "tool_calls": 5,
+  "errors": 0,
+  "tools": {
+    "look": 2,
+    "turn": 1,
+    "drive": 1,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 150,
+  "final_pose": {
+    "x_mm": 31,
+    "y_mm": 147,
+    "heading_deg": 12.0
+  },
+  "success_claimed": true,
+  "note": "Final look shows the red brick 260 mm from the robot's centre at bearing -0.1 deg, so the robot is facing it. It got there with a 12 deg right turn and a 150 mm drive.",
+  "sim": {
+    "final_distance_to_brick_mm": 260,
+    "final_bearing_deg": -0.1,
+    "closest_to_brick_mm": 260,
+    "brick_at": [
+      85.0,
+      401.0
+    ]
+  }
+}

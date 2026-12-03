@@ -1,0 +1,32 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-03 18:56:30",
+  "seconds": 5.0,
+  "tool_calls": 9,
+  "errors": 0,
+  "tools": {
+    "look": 4,
+    "turn": 2,
+    "drive": 2,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 220,
+  "final_pose": {
+    "x_mm": -89,
+    "y_mm": 201,
+    "heading_deg": -21.8
+  },
+  "success_claimed": true,
+  "note": "Robot is facing the red brick (bearing 0 deg) at 226 mm from its centre by the final camera look, within the 150-300 mm target.",
+  "sim": {
+    "final_distance_to_brick_mm": 238,
+    "final_bearing_deg": -0.4,
+    "closest_to_brick_mm": 238,
+    "brick_at": [
+      -180.0,
+      423.0
+    ]
+  }
+}

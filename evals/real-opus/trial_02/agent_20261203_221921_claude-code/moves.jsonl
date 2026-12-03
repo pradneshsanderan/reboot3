@@ -1,0 +1,18 @@
+{"t": 1796307561.885, "event": "start", "pose": {"x_mm": 0.0, "y_mm": 0.0, "heading_deg": 0.0}, "gyro": true}
+{"t": 1796307563.762, "event": "turn", "pose": {"x_mm": -0.24136238274617816, "y_mm": -0.5421087874850605, "heading_deg": 48.0}, "asked": 45.0, "result": "completed in 0.5s (A=74deg, B=-76deg)"}
+{"t": 1796307565.064, "event": "turn", "pose": {"x_mm": -0.5201747959661245, "y_mm": -0.6435882068410497, "heading_deg": 92.0}, "asked": 45.0, "result": "completed in 0.5s (A=72deg, B=-73deg)"}
+{"t": 1796307566.264, "event": "turn", "pose": {"x_mm": -0.5201747959661245, "y_mm": -0.6435882068410497, "heading_deg": 136.0}, "asked": 45.0, "result": "completed in 0.5s (A=71deg, B=-71deg)"}
+{"t": 1796307567.316, "event": "turn", "pose": {"x_mm": -0.5201747959661245, "y_mm": -0.6435882068410497, "heading_deg": 180.0}, "asked": 45.0, "result": "completed in 0.5s (A=71deg, B=-71deg)"}
+{"t": 1796307568.39, "event": "turn", "pose": {"x_mm": -0.6337192560553899, "y_mm": -0.9177087823208849, "heading_deg": 225.0}, "asked": 45.0, "result": "completed in 0.5s (A=72deg, B=-71deg)"}
+{"t": 1796307569.594, "event": "turn", "pose": {"x_mm": -0.08748067996206876, "y_mm": -0.6858442631270761, "heading_deg": 269.0}, "asked": 45.0, "result": "completed in 0.5s (A=72deg, B=-74deg)"}
+{"t": 1796307570.753, "event": "turn", "pose": {"x_mm": -0.36447956862940317, "y_mm": -0.5795143520229072, "heading_deg": 313.0}, "asked": 45.0, "result": "completed in 0.6s (A=72deg, B=-71deg)"}
+{"t": 1796307571.106, "event": "mark", "pose": {"x_mm": -0.36447956862940317, "y_mm": -0.5795143520229072, "heading_deg": 313.0}, "x_mm": -559.5896999959184, "y_mm": 665.879151161488, "kind": "brick"}
+{"t": 1796307572.005, "event": "turn", "pose": {"x_mm": -0.36447956862940317, "y_mm": -0.5795143520229072, "heading_deg": 357.0}, "asked": 45.0, "result": "completed in 0.6s (A=72deg, B=-72deg)"}
+{"t": 1796307573.951, "event": "turn", "pose": {"x_mm": -0.24379837725631412, "y_mm": -0.8505687457654376, "heading_deg": 315.0}, "asked": -37.0, "result": "completed in 0.5s (A=-63deg, B=62deg)"}
+{"t": 1796307574.321, "event": "turn_correction", "pose": {"x_mm": -0.04526332974023503, "y_mm": -1.0710642541690034, "heading_deg": 321.0}, "asked": 5.0, "result": "completed in 0.2s (A=8deg, B=-9deg)"}
+{"t": 1796307574.682, "event": "mark", "pose": {"x_mm": -0.04526332974023503, "y_mm": -1.0710642541690034, "heading_deg": 321.0}, "x_mm": -564.3466894363414, "y_mm": 641.2597698913328, "kind": "brick"}
+{"t": 1796307579.756, "event": "drive", "pose": {"x_mm": -251.93475066363075, "y_mm": 309.9865474155239, "heading_deg": 321.0}, "asked": 400.0, "result": "completed in 3.5s (A=674deg, B=675deg)"}
+{"t": 1796307580.116, "event": "mark", "pose": {"x_mm": -251.93475066363075, "y_mm": 309.9865474155239, "heading_deg": 321.0}, "x_mm": -474.4125600904547, "y_mm": 546.9013513274825, "kind": "brick"}
+{"t": 1796307582.491, "event": "turn", "pose": {"x_mm": -251.55729424933227, "y_mm": 309.5286561701628, "heading_deg": 320.0}, "asked": -4.0, "result": "completed in 0.2s (A=-8deg, B=6deg)"}
+{"t": 1796307583.644, "event": "drive", "pose": {"x_mm": -298.6641992989561, "y_mm": 363.7189515012098, "heading_deg": 318.0}, "asked": 70.0, "result": "completed in 1.0s (A=121deg, B=121deg)"}
+{"t": 1796307583.995, "event": "mark", "pose": {"x_mm": -298.6641992989561, "y_mm": 363.7189515012098, "heading_deg": 318.0}, "x_mm": -467.1608435699786, "y_mm": 538.81287163953, "kind": "brick"}

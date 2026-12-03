@@ -1,0 +1,32 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-03 19:02:39",
+  "seconds": 9.8,
+  "tool_calls": 11,
+  "errors": 0,
+  "tools": {
+    "look": 5,
+    "drive": 3,
+    "turn": 2,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 535,
+  "final_pose": {
+    "x_mm": -11,
+    "y_mm": 535,
+    "heading_deg": -0.7
+  },
+  "success_claimed": true,
+  "note": "Brick seen straight ahead at start (~727 mm). Approached in steps with small heading corrections and stopped facing it (bearing -0.5 deg) at about 244 mm by camera estimate, without touching it.",
+  "sim": {
+    "final_distance_to_brick_mm": 243,
+    "final_bearing_deg": 0.2,
+    "closest_to_brick_mm": 243,
+    "brick_at": [
+      -13.0,
+      760.0
+    ]
+  }
+}

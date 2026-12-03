@@ -1,0 +1,32 @@
+{
+  "agent": "ollama",
+  "model": "llama3.2:3b",
+  "mission": "find-brick",
+  "started": "2026-12-03 18:38:07",
+  "seconds": 221.6,
+  "tool_calls": 35,
+  "errors": 0,
+  "tools": {
+    "scan": 29,
+    "look": 3,
+    "turn": 2,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 0,
+  "final_pose": {
+    "x_mm": 0,
+    "y_mm": 0,
+    "heading_deg": 10651.0
+  },
+  "success_claimed": false,
+  "note": "could not find the red brick",
+  "sim": {
+    "final_distance_to_brick_mm": 960,
+    "final_bearing_deg": -0.0,
+    "closest_to_brick_mm": 960,
+    "brick_at": [
+      -494.0,
+      -823.0
+    ]
+  }
+}
