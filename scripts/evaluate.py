@@ -155,6 +155,13 @@ def run_trial(args, i: int, p: Placement, eval_dir: Path) -> Trial | None:
         if info.get("is_error"):
             t.extra["claude_error"] = str(info.get("result"))[:300]
 
+    if not args.sim and run is None:
+        # Nothing reached the robot (brick asleep, COM port busy...): not a real
+        # attempt, so don't count it. The same trial runs again next time.
+        print("  The agent never reached the robot, so this trial isn't counted.")
+        print(f"  What it said: {str(info.get('result', ''))[:300]}")
+        print("  Check the brick is on and nothing else has the COM port, then rerun the same command.")
+        return None
     if not args.sim and run is not None:
         print(f"  Agent says: {t.extra.get('agent_note', '')}")
         t.final_distance_mm = ask("  Measured distance, robot centre to brick, mm (blank = not measured): ", float)

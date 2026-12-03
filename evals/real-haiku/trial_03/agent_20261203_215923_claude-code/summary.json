@@ -1,0 +1,23 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-03 21:59:24",
+  "seconds": 13.1,
+  "tool_calls": 8,
+  "errors": 0,
+  "tools": {
+    "look": 4,
+    "drive": 2,
+    "turn": 1,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 600,
+  "final_pose": {
+    "x_mm": 0,
+    "y_mm": 400,
+    "heading_deg": 0.0
+  },
+  "success_claimed": true,
+  "note": "Found the red brick almost straight ahead, drove forward 500 mm, backed off 100 mm to clear the near-range limit, and stopped about 267 mm from the brick. The robot faces it within about 1.3 degrees (bearing -1.3). The final 2-degree turn registered as 0 degrees, so the residual bearing was left as is."
+}
