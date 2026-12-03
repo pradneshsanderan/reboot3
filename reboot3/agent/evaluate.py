@@ -47,10 +47,20 @@ class Placement:
                 f"of straight ahead (x {self.xy[0]:+d} mm, y {self.xy[1]:+d} mm)")
 
 
-def placements(n: int, seed: int = 1) -> list[Placement]:
-    """The same seed gives the same placements, so every agent faces the same trials."""
+def placements(n: int, seed: int = 1, distance_mm: tuple[float, float] = PLACE_MM) -> list[Placement]:
+    """The same seed gives the same placements, so every agent faces the same trials.
+
+    A different `distance_mm` range (for a smaller room) keeps each trial's angle
+    and scales its distance into the new range, so trial k is still the same
+    direction in both."""
     rng = random.Random(seed)
-    return [Placement(round(rng.uniform(*PLACE_MM), -1), round(rng.uniform(*PLACE_DEG))) for _ in range(n)]
+    out = []
+    for _ in range(n):
+        d, bearing = rng.uniform(*PLACE_MM), round(rng.uniform(*PLACE_DEG))
+        lo, hi = distance_mm
+        d = lo + (d - PLACE_MM[0]) / (PLACE_MM[1] - PLACE_MM[0]) * (hi - lo)
+        out.append(Placement(round(d, -1), bearing))
+    return out
 
 
 @dataclass

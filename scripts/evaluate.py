@@ -2,7 +2,7 @@
 
     python scripts/evaluate.py sim-claude  --agent claude --sim --trials 20
     python scripts/evaluate.py sim-qwen7b  --agent ollama --model qwen2.5:7b --sim --trials 20
-    python scripts/evaluate.py real-claude --agent claude --port COM8 --trials 10
+    python scripts/evaluate.py real-claude --agent claude --port COM8 --trials 10 --distance 400,700
     python scripts/evaluate.py --report evals/*
 
 Each evaluation is a folder evals/<name>/ with results.jsonl (one line per
@@ -169,6 +169,8 @@ def main() -> None:
     ap.add_argument("--port", default="COM8")
     ap.add_argument("--trials", type=int, default=10)
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--distance", default="500,1100", metavar="MIN,MAX",
+                    help="brick distance range in mm (default 500,1100; 400,700 for a small room)")
     ap.add_argument("--mission", default="find-brick")
     ap.add_argument("--host", default="http://localhost:11434", help="Ollama server")
     ap.add_argument("--timeout", type=float, default=1200, help="seconds before a Claude trial is cut off")
@@ -187,7 +189,8 @@ def main() -> None:
     eval_dir.mkdir(parents=True, exist_ok=True)
     results = eval_dir / "results.jsonl"
     done = {t.trial for t in load(results)}
-    for i, p in enumerate(placements(args.trials, args.seed), start=1):
+    distance = tuple(float(v) for v in args.distance.split(","))
+    for i, p in enumerate(placements(args.trials, args.seed, distance), start=1):
         if i in done:
             continue
         t = run_trial(args, i, p, eval_dir)

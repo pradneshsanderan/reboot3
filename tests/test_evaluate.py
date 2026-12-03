@@ -80,3 +80,11 @@ def test_negative_brick_positions_reach_the_simulator():
     add_robot_args(ap)
     args = ap.parse_args(script.world_args(argparse.Namespace(sim=True), Placement(950, -75)))
     assert args.brick_at == "-918,246"
+
+
+def test_a_smaller_room_keeps_the_angles_and_scales_the_distances():
+    full, near = placements(10, seed=1), placements(10, seed=1, distance_mm=(400, 700))
+    assert [p.bearing_deg for p in full] == [p.bearing_deg for p in near]
+    assert all(400 <= p.distance_mm <= 700 for p in near)
+    # The order of distances is kept: further in the full room, further in the small one.
+    assert sorted(range(10), key=lambda i: full[i].distance_mm) == sorted(range(10), key=lambda i: (near[i].distance_mm, full[i].distance_mm))
