@@ -140,6 +140,8 @@ def run_trial(args, i: int, p: Placement, eval_dir: Path) -> Trial | None:
         fill_from_summary(t, run)
     else:
         t.seconds = round(time.time() - started, 1)
+    if info.get("error"):
+        t.extra["error"] = info["error"]
     if args.agent == "claude":
         usage = info.get("usage") or {}
         t.input_tokens = sum(usage.get(k) or 0 for k in
