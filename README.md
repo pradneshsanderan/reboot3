@@ -6,10 +6,10 @@ Clip a phone onto an EV3 rover, type *"find the red brick and stop next to it"*,
 robot looks, turns, drives and looks again until it's there. It runs on a laptop, works with
 Claude or a free local model, and needs no new hardware.
 
-> **Status: Phase 1, working end to end.** On the real robot, Claude (through MCP) found a
-> red brick about 1.5 m away and stopped 196 mm from it, then drove back to its start. An
-> evaluation comparing Claude with local models over repeated real-robot and simulator runs
-> is under way; results will appear here.
+> **Status: Phase 1 complete, still in active development.** The agent completes its first
+> mission on real hardware: Claude Haiku and Claude Opus each went **10/10 on the real
+> robot**. They were evaluated alongside local models over ~250 simulator trials. See
+> [Results](#results) and [Currently working on](#currently-working-on).
 
 ## Why
 
@@ -19,41 +19,178 @@ and see through a camera, so an old classroom set becomes an AI lab.
 
 **Nothing to install on the brick.** Reboot3 talks to the stock LEGO firmware over Bluetooth
 using LEGO's own direct-command protocol, so a brick straight out of the cupboard works.
-(A [Pybricks](https://pybricks.com) backend may follow for robots that need fast on-brick
-control loops.)
 
 ## How it works
 
 ```
- phone camera ──WebRTC──┐
-                        ▼
-  you ──"fetch the red brick"──▶  agent (Claude or local model)
-                                     │  tool calls: drive, turn, grab, look, read sensors
-                                     ▼
-                               bridge (laptop) ──Bluetooth──▶ EV3 on stock firmware
-                                 (speed caps, timed moves,
-                                  stop-all, battery checks)
+ phone camera ──Wi-Fi──▶ laptop: red-brick detector + floor model (pixel → distance, bearing)
+                                          │
+  "find the red brick" ──▶ agent (Claude via MCP, or a local model via Ollama)
+                                          │  7 tools: look, scan, drive, turn, where_am_i, stop, mission_done
+                                          ▼
+                                 safety layer + map tracker
+                                          │  bounded moves, speed caps, stall and obstacle stops
+                                          ▼
+                               EV3 on stock firmware (Bluetooth direct commands)
 ```
 
-1. **Brick driver:** a Python library that drives motors and reads sensors over Bluetooth,
-   with safety built in: every move is timed so the brick stops itself if the link drops,
-   speeds are capped, forward drives stop short of anything the ultrasonic sees, and there
-   is one call to stop everything. It reads the wiring from the brick.
-2. **Bridge:** exposes the driver to the agent and the browser studio.
-3. **Eyes:** a phone camera streamed to the laptop, where detection runs. For now this is
-   the Android "IP Webcam" app over Wi-Fi; our own WebRTC page comes later.
-4. **Map:** tracks where the robot has been from its wheel counts and gyro, and draws the
-   path, ultrasonic hits and brick sightings on a live top-down map.
-5. **Agent:** turns plain-language tasks into tool calls, checking sensor feedback as it goes.
-   Also available as an MCP server.
-6. **Evaluation:** every task runs as a repeatable trial, so models can be compared on
-   success rate, time and cost.
+1. **Brick driver** (`reboot3/brick`): Python over LEGO's direct-command protocol. It reads
+   the wiring from the brick, and every move is a bounded step the brick finishes on its own.
+2. **Eyes** (`reboot3/eyes`): the phone camera (Android "IP Webcam" over Wi-Fi), an OpenCV
+   red-brick detector, and a calibrated floor model that turns a pixel into a distance and
+   bearing.
+3. **Map** (`reboot3/map`): dead reckoning from wheel counts and the gyro, drawn top-down with
+   the path, ultrasonic hits and brick sightings.
+4. **Agent** (`reboot3/agent`): seven tools, each one small, bounded action that reports what
+   really happened. The same tools are served to Claude Code as an MCP server and to local
+   models through Ollama.
+5. **Evaluation** (`scripts/evaluate.py`): repeatable, seeded trials in a simulator or on the
+   real robot, scored automatically or by tape measure, with a results table.
+
+## Results
+
+The mission: *find the red LEGO brick and stop next to it*. A trial succeeds if the robot
+ends **facing the brick with its centre 150–300 mm from it, without touching it**, and calls
+`mission_done`. The brick is placed by a seeded random generator at any angle, including
+behind the robot, so most trials need a scan first. Every model faces the same placements.
+
+### On the real robot
+
+10 trials per model, brick 400–700 mm away in every direction, final distance measured with
+a tape.
+
+| Model | Success | Final distance (median, range) | Median time | Median tool calls | Cost per mission\* |
+|---|---|---|---|---|---|
+| Claude Haiku | **10/10** | 215 mm (175–250) | 24 s | 10 | $0.002 |
+| Claude Opus | **10/10** | 235 mm (195–255) | 26 s | 11 | $0.074 |
+
+### All models
+
+| Model | Ideal simulator | Realistic simulator | Real robot |
+|---|---|---|---|
+| Claude Opus | 40/40 | 40/40 | 10/10 |
+| Claude Sonnet | 40/40 | 40/40 | not run† |
+| Claude Haiku | 40/40 | 38/40 | 10/10 |
+| Llama 3.2 3B (local) | 0/10 | — | — |
+| Qwen 3 4B (local) | 1/2 (in progress) | — | — |
+
+\* API-equivalent cost reported by Claude Code. The runs themselves used a Claude subscription.
+† Sonnet matched Haiku and Opus in both simulators. With the cheapest and strongest models
+both at 10/10 on hardware, it wasn't rerun on the robot.
+
+The **ideal** simulator has a perfect camera and wheels. The **realistic** one adds the real
+camera's 1.2 m range (measured), ±3% turn slip (measured), and stated assumptions for
+sighting noise, missed sightings, false alarms and drive slip. Each trial's noise is seeded,
+so every model meets the same misses and false alarms.
+
+### What the results show
+
+- **Model size didn't matter on this task, but cost did.** Haiku matched Opus 10/10 on real
+  hardware at about 1/37 of the cost.
+- **The ideal simulator can't tell models apart. The realistic one can, a little.** All
+  three Claude models scored 40/40 in the ideal simulator. In the realistic one, Haiku once
+  committed to a false sighting and ended 1.36 m from the brick. Opus and Sonnet met the same
+  false alarm on that trial and looked again before driving.
+- **Small local models fail differently.** Llama 3.2 3B calls tools but never finished:
+  9 of 10 runs used the whole 40-call budget, and in 5 of them it wrote "Mission_done" as text
+  instead of calling the tool. Qwen 3 4B plays the mission properly (scan, exact turn) but thinks for
+  1–1.5 minutes per move on a laptop GPU (about 25 minutes per mission). Once it drove five
+  times in a row without looking, ran over the brick, and then reported it lost.
+- **The sim-to-real gap was in the sensor, and the tool design absorbed it.** On the real
+  robot the camera's distance was accurate up close (1.04× at ~200 mm, against a tape) but
+  over-read first sightings at 0.4–0.7 m by a median **1.45×**, most likely because the phone
+  mount's tilt shifted. Both models still went 10/10, because the tools make an agent close
+  in with small moves and look again, and the readings get accurate as it nears.
+
+**How the evaluation is kept fair:**
+- Same seeded placements and noise for every model.
+- Claude runs from an empty folder with only the robot's tools: no project files, notes or
+  memory.
+- A 40-tool-call budget for every model.
+- Local model replies are capped at 4,096 tokens.
+- Trials that never reached the robot (asleep brick, busy port) aren't counted, and mis-set-up
+  real trials are kept, with the reason, in `evals/discarded/`.
+- Every trial's full log (tool calls, photos, map) is in `evals/`.
+
+## Safety layer
+
+Whatever a model decides, the worst it can do is a small, bounded move. The limits live
+below the agent, in code the model can't change:
+
+- **Bounded actions.** At most 500 mm per drive and 180° per turn. Each move is sent to the
+  brick as a fixed-length step that the brick finishes and stops by itself, so if the laptop,
+  the model or Bluetooth goes away mid-move, the robot still stops.
+- **Speed caps.** Motor speed is capped in the driver (60% hard limit; the agent drives at
+  20–30%). Drives ramp up and down so the top-heavy robot doesn't tip.
+- **Stall and timeout stops.** A wheel that stops turning for 0.4 s ends the move, and every
+  move has a time limit worked out from its length and speed.
+- **Obstacle stop.** Forward drives stop 150 mm short of anything the ultrasonic sensor sees.
+  It can't see things lower than the sensor, such as the brick itself, which is why the
+  mission relies on the camera to stop next to the brick.
+- **Checked arguments.** Every tool call is validated against its schema, and bad or
+  out-of-range arguments come back as an error the model can read, never a crash.
+- **One stop for everything.** `stop` halts all motors immediately.
+- **A budget.** A run ends after 40 tool calls, and later calls are refused.
+
+These limits are why the same tools can be handed to a 3B local model that misbehaves
+(Llama's 0/10 runs) without risk. The worst outcome was a robot that wandered in small steps
+and then stopped.
+
+## Lessons from real hardware
+
+Most of these never show up in a simulator. Each was found from logged runs:
+
+- **A gyro that lied in three different ways.**
+  - A loose cable made it report as an unknown device with readings jumping between 56 and
+    2,756.
+  - Once reseated, it dropped two readings in a row about every 1.2 s, so reads now retry
+    through the gaps.
+  - After a nudged power-up it drifted about 19°/s, and an apparent "+13° drift per drive"
+    turned out to be exactly that. It's now recalibrated on every connect.
+- **Turns that looked short but weren't.** A 6.4° turn read 4°, so the robot seemed to
+  under-turn. The wheel counts and the next readings showed the gyro was just lagging. The fix
+  reads the gyro only once it settles, and tops up a turn only when the settled reading is
+  still off (real slip). A correction loop on the raw readings would have overshot.
+- **A top-heavy robot.** With the phone 23 cm up, instant starts and hard braking tipped it
+  forward, so drives now ramp in and out.
+- **Calibration by experiment.** Driving a square set the wheel diameter (68 mm) and axle
+  track (108 mm) until the turns measured 90–91°.
+- **Pink flowers that passed for the brick.** A bedsheet pattern sat one hue step from the
+  brick's red. The detector now checks each blob's median hue and its real-world size at the
+  distance it appears to be (the brick is ~40 mm, the flower ~10 mm).
+- **A camera that moved.** The 1.45× far-range over-read above was found from the evaluation's
+  own data, by comparing sightings with the placements and tape measurements.
+- **Setup errors that look like model errors.** In the first real trials the robot seemed to
+  drive the wrong way. Its start-of-run photos showed the brick wasn't where the script said
+  and the robot wasn't facing the taped direction, so those trials were discarded and the
+  placement instructions rewritten.
+- **The evaluation harness had bugs too.** Every Claude model failed the same 14 of 20
+  simulator trials. All 14 had the brick on the left, and a negative coordinate was being
+  read as a command-line option, so those trials never started.
+- **Infrastructure.**
+  - An outdated GPU driver made local models crash on CUDA and crawl at 5–13 tokens/s on
+    Vulkan. After a driver update they run at 88–118 tokens/s.
+  - The EV3 sleeps when idle and then refuses Bluetooth until restarted.
+  - Motor and sensor cables work loose and show up as "port error".
+
+## Currently working on
+
+- **A demo video** of a real run, at the top of this page.
+- **Camera tilt self-check:** detect when the phone mount has shifted and prompt a 30-second
+  recalibration, since that's what caused the far-range over-read.
+- **Finishing the local-model evaluation:** Qwen 3 4B to 10 trials, plus a larger local model.
+- **A design-choice test:** the same real trials with the detector's colour and size checks
+  switched off, to measure what they're worth.
+- **A realistic simulator calibrated from real data,** with distance noise that grows with
+  range, as measured on the robot.
+- **Next mission:** fetch the brick to a box with a gripper, which needs planning over several
+  steps.
 
 ## Roadmap
 
-- **Phase 1: MVP.** Runtime, bridge, an agent with 5–6 tools, the phone camera, a live
-  map, one mission ("find the red brick and stop next to it") on the EV3 Education
-  driving base, and an evaluation of Claude against a local model.
+- **Phase 1: MVP (done).** Brick driver, phone camera, live map, the agent and its tools
+  (MCP and Ollama), one mission, and an evaluation of Claude against local models in
+  simulation and on the real robot.
 - **Phase 2: open-source launch.** A browser studio (telemetry, manual drive, replay of the
   agent's reasoning), docs and setup guides.
 - **Phase 3: classrooms.** Multiple robots, a teacher dashboard, a mission library.
@@ -144,13 +281,38 @@ this folder, approve the servers, then ask it to run the `find_brick` prompt or 
 tool calling, then:
 
 ```
-ollama pull qwen2.5:7b
-python scripts/agent_ollama.py --sim                       # simulated robot
-python scripts/agent_ollama.py --port COM8 --model qwen2.5:7b
-python scripts/agent_ollama.py --sim --host http://<phone-ip>:11434 --model qwen2.5:1.5b
+ollama pull qwen3:4b
+python scripts/agent_ollama.py --sim --model qwen3:4b                  # simulated robot
+python scripts/agent_ollama.py --port COM8 --model qwen3:4b
+python scripts/agent_ollama.py --sim --host http://<phone-ip>:11434 --model qwen3:1.7b
 ```
 
 `--host` points at any machine running Ollama, such as a phone running it in Termux.
+In our tests Qwen 2.5 7B answered in prose instead of calling tools, so pick a model
+trained for tool use.
+
+### Evaluating
+
+`scripts/evaluate.py` runs seeded trials and scores them. Each evaluation goes to
+`evals/<name>/`: `results.jsonl` plus every trial's full log.
+
+```
+# simulator: ideal, or noisy like the real robot
+python scripts/evaluate.py sim-haiku  --agent claude --model haiku --sim --trials 20
+python scripts/evaluate.py simr-haiku --agent claude --model haiku --sim --sim-realism realistic --trials 20
+python scripts/evaluate.py sim-qwen   --agent ollama --model qwen3:4b --sim --trials 10
+
+# real robot: prompts you to place the brick and type in a tape measurement
+python scripts/evaluate.py real-haiku --agent claude --model haiku --port COM8 --trials 10 --distance 400,700
+
+# the results table
+python scripts/evaluate.py --report evals/real-haiku evals/real-opus
+```
+
+Claude runs through `claude -p` (your Claude Code plan) from an empty folder, with only the
+robot's MCP server. Rerunning a name continues where it stopped. On the real robot, put it on
+a start mark pointing along a taped line before each trial: it measures every direction from
+the way it faces.
 
 Run the tests with `pytest`.
 
