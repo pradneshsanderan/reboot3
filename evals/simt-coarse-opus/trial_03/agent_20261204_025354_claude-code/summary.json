@@ -1,0 +1,34 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-04 02:53:54",
+  "seconds": 19.3,
+  "tool_calls": 16,
+  "errors": 0,
+  "tools": {
+    "look": 6,
+    "turn": 3,
+    "drive": 4,
+    "where_am_i": 1,
+    "scan": 1,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 1310,
+  "final_pose": {
+    "x_mm": -238,
+    "y_mm": 980,
+    "heading_deg": 172.0
+  },
+  "success_claimed": true,
+  "note": "Robot ends facing the red brick (bearing 0.9 deg) at 255 mm. The brick wasn't where the first sightings put it; a scan found it behind the robot, so its position estimate or the brick itself may have moved.",
+  "sim": {
+    "final_distance_to_brick_mm": 221,
+    "final_bearing_deg": -1.0,
+    "closest_to_brick_mm": 35,
+    "brick_at": [
+      -207.0,
+      773.0
+    ]
+  }
+}

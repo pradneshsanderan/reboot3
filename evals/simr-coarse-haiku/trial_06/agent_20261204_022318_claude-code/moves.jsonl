@@ -1,0 +1,11 @@
+{"t": 1796322198.123, "event": "start", "pose": {"x_mm": 0.0, "y_mm": 0.0, "heading_deg": 0.0}, "gyro": true}
+{"t": 1796322198.125, "event": "mark", "pose": {"x_mm": 0.0, "y_mm": 0.0, "heading_deg": 0.0}, "x_mm": -339.415396085782, "y_mm": 942.7625304921339, "kind": "brick"}
+{"t": 1796322199.028, "event": "turn", "pose": {"x_mm": 0.0, "y_mm": 0.0, "heading_deg": -20.27544635231413}, "asked": -19.8, "result": "completed in 0.0s (A=-31deg, B=31deg)"}
+{"t": 1796322200.595, "event": "drive", "pose": {"x_mm": -173.352188391104, "y_mm": 469.2497731865671, "heading_deg": -20.27544635231413}, "asked": 500.0, "result": "completed in 0.0s (A=843deg, B=843deg)"}
+{"t": 1796322200.624, "event": "mark", "pose": {"x_mm": -173.352188391104, "y_mm": 469.2497731865671, "heading_deg": -20.27544635231413}, "x_mm": -355.1998502128584, "y_mm": 943.586602760195, "kind": "brick"}
+{"t": 1796322201.522, "event": "turn", "pose": {"x_mm": -173.352188391104, "y_mm": 469.2497731865671, "heading_deg": -20.980118548527365}, "asked": -0.7, "result": "completed in 0.0s (A=-1deg, B=1deg)"}
+{"t": 1796322201.632, "event": "drive", "pose": {"x_mm": -262.80103702822566, "y_mm": 702.5138899503211, "heading_deg": -20.980118548527365}, "asked": 250.0, "result": "completed in 0.0s (A=421deg, B=421deg)"}
+{"t": 1796322201.648, "event": "mark", "pose": {"x_mm": -262.80103702822566, "y_mm": 702.5138899503211, "heading_deg": -20.980118548527365}, "x_mm": -337.1797413548524, "y_mm": 940.145555228104, "kind": "brick"}
+{"t": 1796322202.808, "event": "turn", "pose": {"x_mm": -262.80103702822566, "y_mm": 702.5138899503211, "heading_deg": -17.20413613190817}, "asked": 3.6, "result": "completed in 0.0s (A=6deg, B=-6deg)"}
+{"t": 1796322202.821, "event": "mark", "pose": {"x_mm": -262.80103702822566, "y_mm": 702.5138899503211, "heading_deg": -17.20413613190817}, "x_mm": -342.4616886995758, "y_mm": 940.5373773949341, "kind": "brick"}
+{"t": 1796322203.696, "event": "turn", "pose": {"x_mm": -262.80103702822566, "y_mm": 702.5138899503211, "heading_deg": -18.49302787041404}, "asked": -1.3, "result": "completed in 0.0s (A=-2deg, B=2deg)"}

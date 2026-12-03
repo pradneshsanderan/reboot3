@@ -1,0 +1,33 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-04 02:47:06",
+  "seconds": 46.7,
+  "tool_calls": 40,
+  "errors": 0,
+  "tools": {
+    "look": 16,
+    "scan": 4,
+    "turn": 15,
+    "where_am_i": 3,
+    "drive": 2
+  },
+  "distance_travelled_mm": 650,
+  "final_pose": {
+    "x_mm": -620,
+    "y_mm": 135,
+    "heading_deg": 818.5
+  },
+  "success_claimed": null,
+  "note": "stopped: reached the limit of 40 tool calls",
+  "sim": {
+    "final_distance_to_brick_mm": 1512,
+    "final_bearing_deg": -5.1,
+    "closest_to_brick_mm": 890,
+    "brick_at": [
+      889.0,
+      47.0
+    ]
+  }
+}

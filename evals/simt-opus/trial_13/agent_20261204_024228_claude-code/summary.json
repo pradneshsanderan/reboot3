@@ -1,0 +1,32 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-04 02:42:28",
+  "seconds": 10.6,
+  "tool_calls": 9,
+  "errors": 0,
+  "tools": {
+    "look": 4,
+    "turn": 2,
+    "drive": 2,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 440,
+  "final_pose": {
+    "x_mm": -181,
+    "y_mm": 401,
+    "heading_deg": -19.8
+  },
+  "success_claimed": true,
+  "note": "Brick found at the start (bearing -25, estimate ~1000 mm). Turned, drove 440 mm total with corrections; final look shows it dead ahead (-0.2 deg) at 215 mm. The first distance estimate seemed too high, since the brick was much closer than expected after the first leg.",
+  "sim": {
+    "final_distance_to_brick_mm": 211,
+    "final_bearing_deg": -0.6,
+    "closest_to_brick_mm": 211,
+    "brick_at": [
+      -246.0,
+      580.0
+    ]
+  }
+}

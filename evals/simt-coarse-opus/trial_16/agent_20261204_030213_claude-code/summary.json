@@ -1,0 +1,34 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-04 03:02:13",
+  "seconds": 28.9,
+  "tool_calls": 21,
+  "errors": 0,
+  "tools": {
+    "look": 9,
+    "scan": 2,
+    "turn": 3,
+    "drive": 5,
+    "where_am_i": 1,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 1210,
+  "final_pose": {
+    "x_mm": -465,
+    "y_mm": 69,
+    "heading_deg": 640.6
+  },
+  "success_claimed": true,
+  "note": "Found the brick by scanning and drove toward it. I lost sight of it once, backed up, and approached again. Stopped facing it (bearing about 1\u00b0) with the camera reading about 193 mm, inside the 150-300 mm target. The distance readings were noisy (165-285 mm while fine-tuning).",
+  "sim": {
+    "final_distance_to_brick_mm": 210,
+    "final_bearing_deg": 0.4,
+    "closest_to_brick_mm": 74,
+    "brick_at": [
+      -632.0,
+      100.0
+    ]
+  }
+}

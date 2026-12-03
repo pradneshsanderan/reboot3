@@ -1,0 +1,34 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-04 02:33:39",
+  "seconds": 30.6,
+  "tool_calls": 19,
+  "errors": 0,
+  "tools": {
+    "look": 7,
+    "scan": 3,
+    "turn": 3,
+    "drive": 2,
+    "where_am_i": 3,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 800,
+  "final_pose": {
+    "x_mm": -783,
+    "y_mm": 164,
+    "heading_deg": 993.7
+  },
+  "success_claimed": false,
+  "note": "Found the brick by scan at about 1050 mm and drove toward it. The camera lost it around 460 mm, and after a 200 mm advance the brick's last recorded position put it about 262 mm straight ahead. Several looks and scans since then did not see it again, and the gyro heading readings drifted, so I could not confirm that the robot is facing it at the 150-300 mm distance. Stopping here, not verified.",
+  "sim": {
+    "final_distance_to_brick_mm": 144,
+    "final_bearing_deg": -159.0,
+    "closest_to_brick_mm": 73,
+    "brick_at": [
+      -632.0,
+      100.0
+    ]
+  }
+}

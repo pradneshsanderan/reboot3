@@ -1,0 +1,32 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-04 02:50:33",
+  "seconds": 11.9,
+  "tool_calls": 9,
+  "errors": 0,
+  "tools": {
+    "look": 4,
+    "turn": 2,
+    "drive": 2,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 370,
+  "final_pose": {
+    "x_mm": -149,
+    "y_mm": 338,
+    "heading_deg": -21.8
+  },
+  "success_claimed": true,
+  "note": "Turned toward the red brick and drove about 370 mm in two steps. The final look shows it 243 mm away, nearly straight ahead (bearing 0.4 deg).",
+  "sim": {
+    "final_distance_to_brick_mm": 256,
+    "final_bearing_deg": -0.0,
+    "closest_to_brick_mm": 256,
+    "brick_at": [
+      -246.0,
+      580.0
+    ]
+  }
+}

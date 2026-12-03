@@ -1,0 +1,33 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-04 02:48:18",
+  "seconds": 10.4,
+  "tool_calls": 9,
+  "errors": 0,
+  "tools": {
+    "look": 4,
+    "turn": 1,
+    "drive": 2,
+    "where_am_i": 1,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 760,
+  "final_pose": {
+    "x_mm": -263,
+    "y_mm": 713,
+    "heading_deg": -20.3
+  },
+  "success_claimed": true,
+  "note": "Spotted the brick at about 1 m and bearing -20 deg. Turned to face it and drove 760 mm in two legs. The last look shows it 251 mm away at bearing 0.7 deg.",
+  "sim": {
+    "final_distance_to_brick_mm": 246,
+    "final_bearing_deg": 1.1,
+    "closest_to_brick_mm": 246,
+    "brick_at": [
+      -342.0,
+      940.0
+    ]
+  }
+}
