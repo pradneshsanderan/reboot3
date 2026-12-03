@@ -1,0 +1,24 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-03 19:19:55",
+  "seconds": 47.9,
+  "tool_calls": 16,
+  "errors": 0,
+  "tools": {
+    "look": 7,
+    "scan": 2,
+    "drive": 4,
+    "turn": 2,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 1249,
+  "final_pose": {
+    "x_mm": -582,
+    "y_mm": 1031,
+    "heading_deg": 681.0
+  },
+  "success_claimed": true,
+  "note": "Found the red brick after a scan from about 700 mm into the run. Turned to face it, approached, and stopped with the brick at 249 mm, bearing -0.5 deg (dead ahead). Brick was not touched."
+}

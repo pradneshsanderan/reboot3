@@ -1,0 +1,33 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-03 18:50:29",
+  "seconds": 12.1,
+  "tool_calls": 16,
+  "errors": 0,
+  "tools": {
+    "look": 6,
+    "scan": 2,
+    "turn": 3,
+    "drive": 4,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 1015,
+  "final_pose": {
+    "x_mm": -361,
+    "y_mm": -616,
+    "heading_deg": 571.2
+  },
+  "success_claimed": true,
+  "note": "Stopped with the red brick 242 mm from the robot's centre at bearing 2.4 degrees right, as measured by the final look.",
+  "sim": {
+    "final_distance_to_brick_mm": 252,
+    "final_bearing_deg": 1.6,
+    "closest_to_brick_mm": 252,
+    "brick_at": [
+      -494.0,
+      -823.0
+    ]
+  }
+}

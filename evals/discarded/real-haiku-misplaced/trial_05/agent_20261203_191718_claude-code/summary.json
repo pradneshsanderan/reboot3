@@ -1,0 +1,24 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-03 19:17:18",
+  "seconds": 65.7,
+  "tool_calls": 22,
+  "errors": 0,
+  "tools": {
+    "look": 9,
+    "scan": 3,
+    "turn": 5,
+    "drive": 4,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 1511,
+  "final_pose": {
+    "x_mm": 1423,
+    "y_mm": 467,
+    "heading_deg": 1173.9
+  },
+  "success_claimed": true,
+  "note": "Found the red brick after exploring with two turn-and-drive legs and scans. The robot now faces it (bearing 1.5\u00b0) with its centre about 288 mm away, inside the 150-300 mm window, and it did not touch the brick."
+}

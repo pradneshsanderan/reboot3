@@ -1,0 +1,33 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-03 18:26:28",
+  "seconds": 9.7,
+  "tool_calls": 9,
+  "errors": 0,
+  "tools": {
+    "look": 4,
+    "scan": 1,
+    "turn": 1,
+    "drive": 2,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 280,
+  "final_pose": {
+    "x_mm": 256,
+    "y_mm": 114,
+    "heading_deg": 426.0
+  },
+  "success_claimed": true,
+  "note": "Scan found the brick at bearing 66\u00b0 and 530 mm. Turned to face it and drove 280 mm in two steps. Stopped facing it (bearing -0.1\u00b0) at 250 mm by camera, without touching it.",
+  "sim": {
+    "final_distance_to_brick_mm": 250,
+    "final_bearing_deg": -0.1,
+    "closest_to_brick_mm": 250,
+    "brick_at": [
+      484.0,
+      216.0
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-03 19:07:56",
+  "seconds": 10.5,
+  "tool_calls": 9,
+  "errors": 0,
+  "tools": {
+    "look": 4,
+    "turn": 2,
+    "drive": 2,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 220,
+  "final_pose": {
+    "x_mm": -89,
+    "y_mm": 201,
+    "heading_deg": -21.8
+  },
+  "success_claimed": true,
+  "note": "Brick seen at the start at -25\u00b0. Turned toward it and drove 220 mm in two steps. The last look puts it 225 mm away, dead ahead (bearing -0.1\u00b0), and dead reckoning from the first sighting gives about 244 mm.",
+  "sim": {
+    "final_distance_to_brick_mm": 237,
+    "final_bearing_deg": -0.6,
+    "closest_to_brick_mm": 237,
+    "brick_at": [
+      -180.0,
+      423.0
+    ]
+  }
+}

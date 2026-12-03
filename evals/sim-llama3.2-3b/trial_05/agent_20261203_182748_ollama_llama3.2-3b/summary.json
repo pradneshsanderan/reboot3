@@ -1,0 +1,30 @@
+{
+  "agent": "ollama",
+  "model": "llama3.2:3b",
+  "mission": "find-brick",
+  "started": "2026-12-03 18:27:48",
+  "seconds": 314.4,
+  "tool_calls": 40,
+  "errors": 0,
+  "tools": {
+    "scan": 39,
+    "look": 1
+  },
+  "distance_travelled_mm": 0,
+  "final_pose": {
+    "x_mm": 0,
+    "y_mm": 0,
+    "heading_deg": 14040.0
+  },
+  "success_claimed": null,
+  "note": "stopped: reached the limit of 40 tool calls",
+  "sim": {
+    "final_distance_to_brick_mm": 560,
+    "final_bearing_deg": -141.0,
+    "closest_to_brick_mm": 560,
+    "brick_at": [
+      -352.0,
+      -435.0
+    ]
+  }
+}

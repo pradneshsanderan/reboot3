@@ -1,0 +1,24 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-03 19:05:29",
+  "seconds": 26.7,
+  "tool_calls": 11,
+  "errors": 0,
+  "tools": {
+    "look": 5,
+    "scan": 1,
+    "turn": 2,
+    "drive": 2,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 755,
+  "final_pose": {
+    "x_mm": -602,
+    "y_mm": 447,
+    "heading_deg": 309.0
+  },
+  "success_claimed": true,
+  "note": "The scan found the red brick at about -45 degrees. After turning to face it and driving in steps, the robot stopped with the brick 205 mm away at a bearing of 1.0 degrees, so it is facing the brick within the 150-300 mm window without touching it."
+}

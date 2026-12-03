@@ -1,0 +1,33 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-03 18:56:40",
+  "seconds": 5.3,
+  "tool_calls": 8,
+  "errors": 0,
+  "tools": {
+    "look": 3,
+    "scan": 1,
+    "turn": 2,
+    "drive": 1,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 140,
+  "final_pose": {
+    "x_mm": -139,
+    "y_mm": 21,
+    "heading_deg": 278.4
+  },
+  "success_claimed": true,
+  "note": "Found the brick by scanning, turned to it and drove 140 mm. Last look: brick 261 mm away at bearing 1.8 deg.",
+  "sim": {
+    "final_distance_to_brick_mm": 273,
+    "final_bearing_deg": -2.2,
+    "closest_to_brick_mm": 273,
+    "brick_at": [
+      -407.0,
+      50.0
+    ]
+  }
+}

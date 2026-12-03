@@ -1,0 +1,1 @@
+{"t": 1796298862.59, "event": "start", "agent": "ollama", "model": "qwen3:4b", "mission": "find-brick", "robot": "wheels A (left) + B (right), arm -, touch -, gyro 2, colour -, ultrasonic 1", "gyro": true, "camera": true}

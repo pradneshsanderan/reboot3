@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "robot": {
+      "command": "C:\\Users\\pradn\\Desktop\\Files\\claude\\programming\\ev3-robot-ai-lab\\reboot3\\.venv\\Scripts\\python.exe",
+      "args": [
+        "C:\\Users\\pradn\\Desktop\\Files\\claude\\programming\\ev3-robot-ai-lab\\reboot3\\scripts\\mcp_server.py",
+        "--port",
+        "COM8",
+        "--runs-dir",
+        "C:\\Users\\pradn\\Desktop\\Files\\claude\\programming\\ev3-robot-ai-lab\\reboot3\\evals\\real-haiku\\trial_05",
+        "--max-calls",
+        "40"
+      ]
+    }
+  }
+}
