@@ -1,0 +1,33 @@
+{
+  "agent": "ollama",
+  "model": "qwen3:4b",
+  "mission": "find-brick",
+  "started": "2026-12-03 19:23:35",
+  "seconds": 1847.0,
+  "tool_calls": 14,
+  "errors": 0,
+  "tools": {
+    "look": 4,
+    "scan": 2,
+    "turn": 1,
+    "drive": 6,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 731,
+  "final_pose": {
+    "x_mm": 709,
+    "y_mm": -177,
+    "heading_deg": 824.0
+  },
+  "success_claimed": false,
+  "note": "Brick not visible after moving past it. Camera can't see brick closer than 150mm, but robot is now 80mm away. Mission failed.",
+  "sim": {
+    "final_distance_to_brick_mm": 150,
+    "final_bearing_deg": -179.9,
+    "closest_to_brick_mm": 50,
+    "brick_at": [
+      563.0,
+      -140.0
+    ]
+  }
+}

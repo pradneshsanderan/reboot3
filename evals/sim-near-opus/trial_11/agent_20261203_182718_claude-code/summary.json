@@ -1,0 +1,32 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-03 18:27:18",
+  "seconds": 7.0,
+  "tool_calls": 5,
+  "errors": 0,
+  "tools": {
+    "look": 2,
+    "turn": 1,
+    "drive": 1,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 150,
+  "final_pose": {
+    "x_mm": 31,
+    "y_mm": 147,
+    "heading_deg": 12.0
+  },
+  "success_claimed": true,
+  "note": "Saw the brick at 410 mm and bearing 12\u00b0, turned to face it and drove 150 mm. The last look puts it at 260 mm, straight ahead (bearing -0.1\u00b0).",
+  "sim": {
+    "final_distance_to_brick_mm": 260,
+    "final_bearing_deg": -0.1,
+    "closest_to_brick_mm": 260,
+    "brick_at": [
+      85.0,
+      401.0
+    ]
+  }
+}

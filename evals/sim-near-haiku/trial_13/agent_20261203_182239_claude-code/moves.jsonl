@@ -1,0 +1,6 @@
+{"t": 1796293359.333, "event": "start", "pose": {"x_mm": 0.0, "y_mm": 0.0, "heading_deg": 0.0}, "gyro": true}
+{"t": 1796293359.344, "event": "mark", "pose": {"x_mm": 0.0, "y_mm": 0.0, "heading_deg": 0.0}, "x_mm": -180.47507363763827, "y_mm": 423.1178887679993, "kind": "brick"}
+{"t": 1796293362.821, "event": "turn", "pose": {"x_mm": 0.0, "y_mm": 0.0, "heading_deg": -23.1}, "asked": -23.1, "result": "completed in 0.0s (A=-37deg, B=37deg)"}
+{"t": 1796293362.84, "event": "mark", "pose": {"x_mm": 0.0, "y_mm": 0.0, "heading_deg": -23.1}, "x_mm": -180.47507363763827, "y_mm": 423.1178887679993, "kind": "brick"}
+{"t": 1796293367.64, "event": "drive", "pose": {"x_mm": -78.45950819147464, "y_mm": 183.94574270354474, "heading_deg": -23.1}, "asked": 200.0, "result": "completed in 0.0s (A=337deg, B=337deg)"}
+{"t": 1796293367.653, "event": "mark", "pose": {"x_mm": -78.45950819147464, "y_mm": 183.94574270354474, "heading_deg": -23.1}, "x_mm": -180.04960159868583, "y_mm": 423.27700460117927, "kind": "brick"}

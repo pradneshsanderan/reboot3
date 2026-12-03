@@ -1,0 +1,32 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-03 18:23:13",
+  "seconds": 5.0,
+  "tool_calls": 6,
+  "errors": 0,
+  "tools": {
+    "look": 3,
+    "drive": 1,
+    "turn": 1,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 280,
+  "final_pose": {
+    "x_mm": 0,
+    "y_mm": 280,
+    "heading_deg": -2.1
+  },
+  "success_claimed": true,
+  "note": "Found the red brick straight ahead at about 530 mm, drove 280 mm forward, and the brick read 250 mm away. Turned 2.1 degrees left to face it squarely; the final look reports bearing 0.0 at 250 mm, inside the 150-300 mm window, and the brick was not touched.",
+  "sim": {
+    "final_distance_to_brick_mm": 250,
+    "final_bearing_deg": 0.0,
+    "closest_to_brick_mm": 250,
+    "brick_at": [
+      -9.0,
+      530.0
+    ]
+  }
+}

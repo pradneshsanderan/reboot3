@@ -42,9 +42,13 @@ class Placement:
         return round(self.distance_mm * math.sin(b)), round(self.distance_mm * math.cos(b))
 
     def describe(self) -> str:
-        side = "right" if self.bearing_deg > 0 else "left"
-        return (f"{self.distance_mm:.0f} mm from the robot's centre, {abs(self.bearing_deg):.0f} deg to the {side} "
-                f"of straight ahead (x {self.xy[0]:+d} mm, y {self.xy[1]:+d} mm)")
+        """Where to put the brick, in the robot's own directions (forward = the way it faces)."""
+        x, y = self.xy
+        ahead = f"{abs(y)} mm {'in FRONT of' if y >= 0 else 'BEHIND'} the robot"
+        side = f"{abs(x)} mm to its {'RIGHT' if x >= 0 else 'LEFT'}"
+        hour = round((self.bearing_deg % 360) / 30) % 12 or 12
+        return (f"{ahead} and {side} (measured from the robot's centre, between the wheels). "
+                f"That's {self.distance_mm:.0f} mm away at {hour} o'clock, with 12 o'clock straight ahead.")
 
 
 def placements(n: int, seed: int = 1, distance_mm: tuple[float, float] = PLACE_MM) -> list[Placement]:
