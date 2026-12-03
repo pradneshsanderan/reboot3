@@ -29,6 +29,7 @@ from ..map import Tracker
 # Limits for the agent, tighter than the driver's own.
 MAX_DRIVE_MM = 500.0
 MAX_TURN_DEG = 180.0
+TURN_TOLERANCE_DEG = 3.0  # turns are topped up while the gyro says they're further off than this
 CLEARANCE_MM = 150.0  # forward drives stop this far short of anything the ultrasonic sees
 SCAN_STEP_DEG = 45.0  # the camera sees about 53 deg across, so 8 steps cover a full circle
 
@@ -243,8 +244,12 @@ class RobotSession:
     def __init__(self, brick: Brick, eyes: Eyes | None = None, *, agent: str = "unknown",
                  model: str | None = None, mission: str | None = None,
                  runs_dir: Path = Path("runs"), save_photos: bool = True,
-                 camera_error: str | None = None):
+                 camera_error: str | None = None, max_calls: int = 0):
         self.brick = brick
+        # With max_calls, a run ends after that many tool calls, and later calls are
+        # refused (they don't start a new run), so every agent gets the same budget.
+        self.max_calls = max_calls
+        self.call_limit_hit = False
         self.eyes = eyes
         self.camera_error = camera_error
         self.agent, self.model, self.mission = agent, model, mission
@@ -307,8 +312,9 @@ class RobotSession:
             **(self._outcome or {"success_claimed": None, "note": "run not finished"}),
         }
         if isinstance(self.eyes, SimEyes):  # the simulator knows the truth
-            _, dist = self.eyes.relative()
+            bearing, dist = self.eyes.relative()
             out["sim"] = {"final_distance_to_brick_mm": round(dist),
+                          "final_bearing_deg": round(bearing, 1),
                           "closest_to_brick_mm": round(self._closest_mm if self._closest_mm is not None else dist),
                           "brick_at": list(self.eyes.brick_xy)}
         return out
@@ -324,6 +330,8 @@ class RobotSession:
     # --- calling tools ------------------------------------------------------
     def call(self, name: str, args: dict | None = None) -> dict:
         """Run one tool and log it. Never raises for bad input or hardware trouble."""
+        if self.call_limit_hit:
+            return {"ok": False, "error": f"the run is over: it used all {self.max_calls} tool calls"}
         if self.tracker is None:
             self.start_run()
         args = dict(args or {})
@@ -346,10 +354,17 @@ class RobotSession:
                    "seconds": round(time.time() - started, 2)}, run_dir)
         if name == "mission_done" and result.get("ok"):
             result["summary"] = self.end_run()
+        elif self.max_calls and self._steps >= self.max_calls:
+            self.brick.stop()
+            self.call_limit_hit = True
+            result["summary"] = self.end_run(None, f"stopped: reached the limit of {self.max_calls} tool calls")
+            result["note"] = "that was the last tool call allowed; the run is over"
         return result
 
     def note(self, text: str) -> None:
         """Log what the model said between tool calls."""
+        if self.call_limit_hit:
+            return
         if self.tracker is None:
             self.start_run()
         self._log({"event": "say", "text": text})
@@ -377,7 +392,7 @@ class RobotSession:
         if abs(degrees) > MAX_TURN_DEG:
             return {"ok": False, "error": f"at most {MAX_TURN_DEG:.0f} deg per turn"}
         before = self.tracker.pose.heading_deg
-        result = self.tracker.turn(degrees)
+        result = self.tracker.turn(degrees, correct_beyond=TURN_TOLERANCE_DEG)
         self._last_move = time.monotonic()
         out = {"ok": True, "turned_deg": round(self.tracker.pose.heading_deg - before, 1),
                "completed": result.completed}
@@ -408,7 +423,7 @@ class RobotSession:
                     seen.append((x, y, s.distance_mm, s.near))
                 else:
                     seen.append((pose.heading_deg + s.bearing_deg, math.nan, None, s.near))
-            self.tracker.turn(SCAN_STEP_DEG)
+            self.tracker.turn(SCAN_STEP_DEG, correct_beyond=TURN_TOLERANCE_DEG)
             self._last_move = time.monotonic()
         out = {"ok": True, "brick_seen": bool(seen), "times_seen": len(seen)}
         if seen:

@@ -1,0 +1,32 @@
+{
+  "agent": "claude-code",
+  "model": null,
+  "mission": "find-brick",
+  "started": "2026-12-03 02:40:02",
+  "seconds": 8.4,
+  "tool_calls": 7,
+  "errors": 0,
+  "tools": {
+    "look": 3,
+    "turn": 1,
+    "drive": 2,
+    "mission_done": 1
+  },
+  "distance_travelled_mm": 750,
+  "final_pose": {
+    "x_mm": 219,
+    "y_mm": 717,
+    "heading_deg": 17.0
+  },
+  "success_claimed": true,
+  "note": "Spotted the brick at 17 deg and 1000 mm, turned to face it, and drove 750 mm in two steps. The final look shows it dead ahead (-0.1 deg) at 250 mm.",
+  "sim": {
+    "final_distance_to_brick_mm": 250,
+    "final_bearing_deg": -0.1,
+    "closest_to_brick_mm": 250,
+    "brick_at": [
+      292.0,
+      956.0
+    ]
+  }
+}

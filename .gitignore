@@ -29,3 +29,9 @@ camera.json
 Thumbs.db
 .vscode/
 .idea/
+
+# Evaluations: keep results and run logs, not local configs or raw Claude output
+evals/*/trial_*/mcp.json
+evals/*/trial_*/claude_stdout.json
+evals/*/trial_*/claude_stderr.txt
+evals/logs/

@@ -24,7 +24,7 @@ def main() -> None:
     add_robot_args(ap)
     ap.add_argument("--host", default=DEFAULT_HOST, help=f"Ollama server (default {DEFAULT_HOST})")
     ap.add_argument("--model", default="qwen2.5:7b")
-    ap.add_argument("--max-calls", type=int, default=40, help="give up after this many tool calls")
+    ap.set_defaults(max_calls=40)
     args = ap.parse_args()
 
     session = open_session(args, agent="ollama", model=args.model)
