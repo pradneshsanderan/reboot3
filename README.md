@@ -110,7 +110,8 @@ so every model meets the same misses and false alarms.
 - Local model replies are capped at 4,096 tokens.
 - Trials that never reached the robot (asleep brick, busy port) aren't counted, and mis-set-up
   real trials are kept, with the reason, in `evals/discarded/`.
-- Every trial's full log (tool calls, photos, map) is in `evals/`.
+- Every trial's log (tool calls and results, map) is in `evals/`. The camera photos are kept
+  out of the repo.
 
 ## Safety layer
 
