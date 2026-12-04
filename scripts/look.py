@@ -1,6 +1,6 @@
 """See what the robot sees: the phone camera with red-brick detection drawn on.
 
-    python scripts/look.py http://192.168.0.207:8080 --rotate 90
+    python scripts/look.py http://<phone-ip>:8080 --rotate 90
     python scripts/look.py                      # reuse the address saved in camera.json
 
 Keys (click the window first):
@@ -29,7 +29,7 @@ from reboot3.eyes.detect import red_mask
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("url", nargs="?", help="IP Webcam address, e.g. http://192.168.0.207:8080")
+    ap.add_argument("url", nargs="?", help="IP Webcam address, e.g. http://<phone-ip>:8080")
     ap.add_argument("--rotate", type=int, choices=[0, 90, 180, 270], help="clockwise rotation for the frames")
     ap.add_argument("--height", type=float, help="lens height above the floor (mm), for calibration")
     ap.add_argument("--distance", type=float, default=250.0, help="brick distance for calibration (mm)")
