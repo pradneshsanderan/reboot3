@@ -4,7 +4,7 @@ The loop: send the conversation and the tool list to Ollama's /api/chat, run
 whatever tools the model asks for, send back the results, and repeat until it
 calls mission_done or runs out of steps. Talks plain HTTP, so it needs no extra
 packages, and the host can be any machine running Ollama (e.g. the phone, in
-Termux: http://192.168.0.207:11434).
+Termux: http://<phone-ip>:11434).
 """
 
 from __future__ import annotations

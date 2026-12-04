@@ -4,7 +4,7 @@
     python scripts/agent_ollama.py --sim                              simulated robot
     python scripts/agent_ollama.py --port COM8                        the real robot
     python scripts/agent_ollama.py --sim --model llama3.1:8b
-    python scripts/agent_ollama.py --sim --host http://192.168.0.207:11434 --model qwen2.5:1.5b   (on the phone)
+    python scripts/agent_ollama.py --sim --host http://<phone-ip>:11434 --model qwen2.5:1.5b   (on the phone)
 
 Pick a model that supports tool calling. Each run logs to
 runs/agent_<time>_ollama_<model>/ in the same format as the Claude Code runs.

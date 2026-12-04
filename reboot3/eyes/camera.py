@@ -46,7 +46,7 @@ class Frame:
 class IPWebcam:
     """Live frames from http://<phone>:8080/video.
 
-        cam = IPWebcam("http://192.168.0.207:8080", rotate_deg=90)
+        cam = IPWebcam("http://<phone-ip>:8080", rotate_deg=90)
         frame = cam.read()          # newest Frame, or None before the first one
         cam.close()
     """

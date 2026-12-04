@@ -4,6 +4,24 @@
 
 Turn the EV3 in your cupboard into an AI robot that sees.
 
+<table>
+  <tr>
+    <td width="50%"><img src="docs/robot.jpg" alt="A LEGO EV3 driving base"></td>
+    <td width="50%"><img src="docs/real-run-map.png" alt="Map of a real run: Claude Opus scans, turns, drives, looks again and stops next to the red brick"></td>
+  </tr>
+  <tr>
+    <td><sub>Placeholder: a stock EV3 photo. A photo of the Reboot3 robot with its phone camera is coming.</sub></td>
+    <td><sub>A real run (Claude Opus, trial 6): the path from the start (green), the brick sightings (red) and where it stopped, 26 s and 11 tool calls.</sub></td>
+  </tr>
+</table>
+
+### Highlights
+
+- **20/20 missions on the real robot.** Claude Haiku and Claude Opus each went 10/10, stopping a median 215 mm and 235 mm from the brick.
+- **Tool design beat model size.** With a camera that over-reads distance, taking away the 500 mm drive cap dropped Claude Opus from **20/20 to 3/20** (controlled test in the simulator).
+- **392 seeded trials** across 5 models (Claude Opus, Sonnet and Haiku, plus Llama 3.2 3B and Qwen 3 4B running locally), on three simulator levels and the real robot.
+- **Built with** **Python**, **OpenCV**, **NumPy**, the **Model Context Protocol (MCP)**, **Ollama**, **Claude Code**, LEGO's **Bluetooth** direct-command protocol, **pytest** (102 tests) and **GitHub Actions**.
+
 Clip a phone onto an EV3 rover, type *"find the red brick and stop next to it"*, and the
 robot looks, turns, drives and looks again until it's there. It runs on a laptop, works with
 Claude or a free local model, and needs no new hardware.
@@ -26,16 +44,13 @@ using LEGO's own direct-command protocol, so a brick straight out of the cupboar
 
 ## How it works
 
-```
- phone camera ──Wi-Fi──▶ laptop: red-brick detector + floor model (pixel → distance, bearing)
-                                          │
-  "find the red brick" ──▶ agent (Claude via MCP, or a local model via Ollama)
-                                          │  7 tools: look, scan, drive, turn, where_am_i, stop, mission_done
-                                          ▼
-                                 safety layer + map tracker
-                                          │  bounded moves, speed caps, stall and obstacle stops
-                                          ▼
-                               EV3 on stock firmware (Bluetooth direct commands)
+```mermaid
+flowchart TD
+    phone["Phone camera<br/>IP Webcam over Wi-Fi"] --> eyes["Laptop: red-brick detector + floor model<br/>pixel → distance, bearing"]
+    mission(["find the red brick"]) --> agent
+    eyes --> agent["Agent<br/>Claude via MCP, or a local model via Ollama"]
+    agent -- "7 tools: look, scan, drive, turn,<br/>where_am_i, stop, mission_done" --> safety["Safety layer + map tracker<br/>bounded moves, speed caps, stall and obstacle stops"]
+    safety -- "Bluetooth direct commands" --> ev3["EV3 on stock firmware"]
 ```
 
 1. **Brick driver** (`reboot3/brick`): Python over LEGO's direct-command protocol. It reads
@@ -286,7 +301,7 @@ With a map and the camera:
 from reboot3.map import Tracker
 from reboot3.eyes import IPWebcam, find_red_brick
 
-with EV3Brick.connect("COM8") as robot, IPWebcam("http://192.168.0.207:8080", 90) as cam:
+with EV3Brick.connect("COM8") as robot, IPWebcam("http://<phone-ip>:8080", 90) as cam:
     t = Tracker(robot)            # drive through the tracker to map the moves
     t.drive(300)
     t.turn(-45)

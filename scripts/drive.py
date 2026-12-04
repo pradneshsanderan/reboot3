@@ -2,7 +2,7 @@
 
     python scripts/drive.py COM8                       real brick, map window
     python scripts/drive.py COM8 --camera              + the phone camera (address from camera.json)
-    python scripts/drive.py COM8 --camera http://192.168.0.207:8080 --rotate 90
+    python scripts/drive.py COM8 --camera http://<phone-ip>:8080 --rotate 90
     python scripts/drive.py --fake                     simulated robot, no hardware
     python scripts/drive.py COM8 --console             no windows, keys in the terminal
 
